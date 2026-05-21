@@ -34,10 +34,10 @@ src/app/admin/
 
 ## Tasks
 
-| #   | File                              | One-line scope                                                                 |
-| --- | --------------------------------- | ------------------------------------------------------------------------------ |
-| 01  | [`01-protected-shell.md`](01-protected-shell.md) | Route group + guarded layout + placeholder dashboard. No login yet.  |
-| 02  | [`02-login-flow.md`](02-login-flow.md)           | Login page + `loginAction`. End-to-end happy path works.             |
+| #   | File                                             | One-line scope                                                      |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| 01  | [`01-protected-shell.md`](01-protected-shell.md) | Route group + guarded layout + placeholder dashboard. No login yet. |
+| 02  | [`02-login-flow.md`](02-login-flow.md)           | Login page + `loginAction`. End-to-end happy path works.            |
 | 03  | [`03-logout.md`](03-logout.md)                   | `logoutAction` + header button in the protected layout.             |
 
 Tasks are sequential — 02 depends on 01's layout existing; 03 depends on 02's `auth-actions.ts` file.

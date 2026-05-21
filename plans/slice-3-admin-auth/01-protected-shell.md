@@ -6,11 +6,11 @@ This task is mergeable on its own as infrastructure scaffolding: the redirect ta
 
 ## Files to add
 
-| Path                                     | Purpose                                                                                                            |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `src/app/admin/layout.tsx`               | Pass-through Server Component layout for the `/admin` segment. No guard, no chrome — just `{children}`.            |
-| `src/app/admin/(protected)/layout.tsx`   | Guard: `await isAdmin()` from `@/lib/auth`; if false, `redirect('/admin/login')` from `next/navigation`. Renders a small header (app title + placeholder slot for a future logout button) and `{children}`. |
-| `src/app/admin/(protected)/page.tsx`     | Placeholder dashboard. Heading "Admin" + a short paragraph naming the slices that will fill it in (upload, inventory, sales). Styled to match `src/app/page.tsx`'s neutral zinc palette. |
+| Path                                   | Purpose                                                                                                                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/admin/layout.tsx`             | Pass-through Server Component layout for the `/admin` segment. No guard, no chrome — just `{children}`.                                                                                                     |
+| `src/app/admin/(protected)/layout.tsx` | Guard: `await isAdmin()` from `@/lib/auth`; if false, `redirect('/admin/login')` from `next/navigation`. Renders a small header (app title + placeholder slot for a future logout button) and `{children}`. |
+| `src/app/admin/(protected)/page.tsx`   | Placeholder dashboard. Heading "Admin" + a short paragraph naming the slices that will fill it in (upload, inventory, sales). Styled to match `src/app/page.tsx`'s neutral zinc palette.                    |
 
 ## Files to change
 

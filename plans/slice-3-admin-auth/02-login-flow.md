@@ -4,11 +4,11 @@ Build `/admin/login` and the Server Action that handles the form. After this PR,
 
 ## Files to add
 
-| Path                                | Purpose                                                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Path                                | Purpose                                                                                                                                                                                                                                                   |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/admin/login/page.tsx`      | Server Component. If `await isAdmin()` is already true, `redirect('/admin')` immediately. Otherwise renders a centered card with a single password input, submit button, and (when an error is in the URL or via a search param) a visible error message. |
-| `src/app/admin/auth-actions.ts`     | `"use server"`. Exports `loginAction(formData: FormData)`: pulls `password`, calls `checkPassword`, on success calls `login()` then `redirect('/admin')`, on failure `redirect('/admin/login?error=1')`. |
-| `src/app/admin/login/page.test.tsx` | Vitest render test: the sync form markup has a password input + submit button + (when `searchParams.error === '1'`) the error text.                |
+| `src/app/admin/auth-actions.ts`     | `"use server"`. Exports `loginAction(formData: FormData)`: pulls `password`, calls `checkPassword`, on success calls `login()` then `redirect('/admin')`, on failure `redirect('/admin/login?error=1')`.                                                  |
+| `src/app/admin/login/page.test.tsx` | Vitest render test: the sync form markup has a password input + submit button + (when `searchParams.error === '1'`) the error text.                                                                                                                       |
 
 ## Acceptance
 

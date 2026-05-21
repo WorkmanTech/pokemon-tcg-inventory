@@ -24,9 +24,9 @@ plans/
 
 ## Lifecycle
 
-| When                            | Action                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| Starting a slice                | Create the subdir, write `AGENT_INIT.md` + task files, flip the ROADMAP row to 🟡 |
-| A task ships                    | Append `**Shipped:** <commit>` to its file (no rewriting history)               |
-| Scope changes mid-slice         | Edit the relevant task file; if a task is dropped, mark it `_(dropped)_` rather than deleting |
-| The slice ships                 | Flip the ROADMAP row to ✅ with merge commit(s); leave the plan dir as-is        |
+| When                    | Action                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| Starting a slice        | Create the subdir, write `AGENT_INIT.md` + task files, flip the ROADMAP row to 🟡             |
+| A task ships            | Append `**Shipped:** <commit>` to its file (no rewriting history)                             |
+| Scope changes mid-slice | Edit the relevant task file; if a task is dropped, mark it `_(dropped)_` rather than deleting |
+| The slice ships         | Flip the ROADMAP row to ✅ with merge commit(s); leave the plan dir as-is                     |

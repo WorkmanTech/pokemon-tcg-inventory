@@ -4,10 +4,10 @@ Add the logout Server Action and surface it as a button in the protected admin h
 
 ## Files to change
 
-| Path                                  | Change                                                                                                          |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `src/app/admin/auth-actions.ts`       | Add `logoutAction()`: calls `logout()` from `@/lib/auth`, then `redirect('/')`.                                 |
-| `src/app/admin/(protected)/layout.tsx`| Replace the task-01 placeholder slot in the header with a `<form action={logoutAction}>` wrapping a submit button styled to match the catalog header treatment. |
+| Path                                   | Change                                                                                                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/admin/auth-actions.ts`        | Add `logoutAction()`: calls `logout()` from `@/lib/auth`, then `redirect('/')`.                                                                                 |
+| `src/app/admin/(protected)/layout.tsx` | Replace the task-01 placeholder slot in the header with a `<form action={logoutAction}>` wrapping a submit button styled to match the catalog header treatment. |
 
 ## Files to add
 
