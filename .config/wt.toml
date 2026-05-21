@@ -1,0 +1,68 @@
+# Worktree (`wt`) hooks for pokemon-cards-inventory.
+#
+# Patterned after kindred's setup, adapted for Next.js + Neon (no Rails, no
+# Overmind, single dev port). Hooks run from the worktree directory.
+
+# --- Setup ---
+
+[[pre-start]]
+# Symlink node_modules to the primary worktree's copy. Run `npm install` only
+# in the primary checkout — installing inside a worktree mutates the symlink
+# target and corrupts every other worktree.
+deps = "ln -sf {{ primary_worktree_path }}/node_modules ."
+
+[[pre-start]]
+# Copy ignored files (.env.local, etc.) from the primary worktree so the
+# worktree has the same secrets the dev workflow needs.
+copy = "wt step copy-ignored"
+
+[[pre-start]]
+# Each worktree gets a unique PORT hashed from its branch name so multiple
+# `next dev` servers can run in parallel. Read PORT from env / `.env.local`;
+# never hardcode 3000 in scripts, tests, or debug output.
+ports = """
+cat > .env.local.wt <<EOF
+PORT={{ ('next-' ~ branch) | hash_port }}
+EOF
+"""
+
+[[pre-start]]
+# Register this worktree's hostname with the shared Caddy proxy if one is
+# running. No-op when Caddy isn't up so the hook stays non-interactive.
+# (Optional: requires ../bin/caddy-up; safe to delete if you don't use it.)
+caddy = "pgrep -x caddy >/dev/null && {{ primary_worktree_path }}/../bin/caddy-up || true"
+
+# Note: there's no `db:migrate` step. The Neon database is hosted and shared
+# across all worktrees via DATABASE_URL — schema changes affect every worktree
+# at once. Coordinate destructive migrations.
+
+[step.copy-ignored]
+# Files to skip when copying ignored files into a new worktree.
+exclude = ["node_modules/", ".next/", "coverage/"]
+
+# --- Pre-merge checks ---
+
+[[pre-merge]]
+lint = "npm run lint"
+
+[[pre-merge]]
+format = "npm run format:check"
+
+[[pre-merge]]
+typecheck = "npm run typecheck"
+
+[[pre-merge]]
+test = "npm run test:run"
+
+[[pre-merge]]
+build = "npm run build"
+
+# --- Cleanup ---
+
+[post-remove]
+cleanup = "rm -f {{ worktree_path }}/.env.local.wt 2>/dev/null || true"
+
+# --- List display ---
+
+[list]
+url = "http://localhost:{{ ('next-' ~ branch) | hash_port }}"
