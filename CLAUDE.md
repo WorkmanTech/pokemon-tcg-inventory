@@ -47,6 +47,7 @@ public/             Static assets
   skills/           Task-triggered procedures (e.g. /capture-learning)
 .agents/            Knowledge base — invariants, gotchas, deep dives (lazy-loaded via links)
 .config/wt.toml     Worktree hooks
+docs/               Canonical reference docs — schema, services, flows (browsable)
 ```
 
 ---
@@ -69,6 +70,18 @@ Setup / tooling pitfalls discovered during scaffolding. Read when you're about t
 
 - [`drizzle-kit-cli`](.agents/gotchas/drizzle-kit-cli.md) — `.env.local` isn't auto-loaded; `push` needs a TTY (use `migrate` from agents/CI).
 - [`server-only-in-scripts`](.agents/gotchas/server-only-in-scripts.md) — when to use the marker, and why it breaks `tsx scripts/*.ts`.
+
+---
+
+## Documentation (`docs/`)
+
+Long-form canonical reference. Browse when you want comprehensive coverage; the per-directory `CLAUDE.md` files link in here for the relevant area.
+
+- [`docs/README.md`](docs/README.md) — index + how `docs/` relates to `CLAUDE.md` / rules / `.agents/`.
+- [`docs/database/schema.md`](docs/database/schema.md) — tables, columns, FKs, indexes, type aliases, query patterns.
+- [`docs/database/migrations.md`](docs/database/migrations.md) — generate/migrate workflow + shared-dev-branch policy.
+- [`docs/services/pokemontcg.md`](docs/services/pokemontcg.md) — pokemontcg.io API contract + cached fields.
+- [`docs/services/claude-vision.md`](docs/services/claude-vision.md) — Claude Sonnet 4.6 prompt contract + output shape.
 
 ---
 

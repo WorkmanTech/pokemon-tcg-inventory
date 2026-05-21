@@ -22,5 +22,7 @@ The dev Neon branch is shared across all worktrees (per root `CLAUDE.md` → Wor
 
 ## See also
 
+- [`docs/database/migrations.md`](../docs/database/migrations.md) — full migration workflow + dev-branch policy
+- [`docs/database/schema.md`](../docs/database/schema.md) — table-by-table reference
 - `.agents/gotchas/drizzle-kit-cli.md` — `.env.local` loading + TTY behavior + workflow rationale
 - `src/lib/CLAUDE.md` → `schema.ts` — the source of truth this dir is generated from

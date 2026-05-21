@@ -20,6 +20,9 @@ Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
 
 ## See also
 
+- [`docs/database/schema.md`](../../docs/database/schema.md) — full schema reference: tables, columns, FKs, indexes, query patterns
+- [`docs/services/pokemontcg.md`](../../docs/services/pokemontcg.md) — pokemontcg.io endpoints, response shape, caching
+- [`docs/services/claude-vision.md`](../../docs/services/claude-vision.md) — vision prompt contract + output shape
 - `.claude/rules/architecture.md` — Neon singleton policy, secrets via env
 - `.agents/gotchas/server-only-in-scripts.md` — when to mark a lib
 - `.agents/gotchas/drizzle-kit-cli.md` — schema workflow (`db:generate` → `db:migrate`)
