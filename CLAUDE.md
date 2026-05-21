@@ -48,7 +48,10 @@ public/             Static assets
 .agents/            Knowledge base — invariants, gotchas, deep dives (lazy-loaded via links)
 .config/wt.toml     Worktree hooks
 docs/               Canonical reference docs — schema, services, flows (browsable)
+plans/              Per-slice planning artifacts (see ROADMAP.md for the slice list)
 ```
+
+The current high-level direction lives in [`ROADMAP.md`](ROADMAP.md). Slice-specific plans live under `plans/slice-N-<slug>/` — start at the slice's `AGENT_INIT.md`.
 
 ---
 
