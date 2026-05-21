@@ -63,6 +63,15 @@ More rule files will be added as the codebase matures.
 
 ---
 
+## Gotchas (`.agents/gotchas/`)
+
+Setup / tooling pitfalls discovered during scaffolding. Read when you're about to touch the relevant area.
+
+- [`drizzle-kit-cli`](.agents/gotchas/drizzle-kit-cli.md) — `.env.local` isn't auto-loaded; `push` needs a TTY (use `migrate` from agents/CI).
+- [`server-only-in-scripts`](.agents/gotchas/server-only-in-scripts.md) — when to use the marker, and why it breaks `tsx scripts/*.ts`.
+
+---
+
 ## Knowledge base (`.agents/`)
 
 Long-form, link-discovered knowledge — invariants, gotchas, deep dives that don't belong inline in a rule file. Complements `.claude/rules/` (short policy) with deeper reasoning and worked examples. Discovery is via links from nested `CLAUDE.md` files and rule files, not auto-load.

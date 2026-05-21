@@ -1,0 +1,26 @@
+# `src/lib/` — Shared modules
+
+Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
+
+## Invariants
+
+- **One Neon client.** Import `sql` (raw Neon HTTP) or `db` (Drizzle wrapper) from `@/lib/db`. Never call `neon(...)` directly in routes, components, or other libs — see `.claude/rules/architecture.md`.
+- **`server-only` is opt-in per module.** Add it only when a module reads a secret (`ADMIN_PASSWORD`, `COOKIE_SECRET`, `ANTHROPIC_API_KEY`) and so absolutely cannot ship to a client bundle. Skip it on libs that scripts and tests need to import — `tsx`-run scripts crash on `server-only`. Decision pattern + current per-file status in `.agents/gotchas/server-only-in-scripts.md`.
+- **Env reads are lazy.** Pull values inside the function that needs them, not at module top-level. Top-level `throw` on a missing env var crashes the Next build before envs are wired in production.
+
+## Map
+
+- `db.ts` — `sql` (Neon HTTP) + `db` (Drizzle). Reads `DATABASE_URL` at module load. No `server-only` marker.
+- `schema.ts` — Drizzle table definitions + inferred TS types (`Card`, `Inventory`, `InventoryCard`). Single source of truth for the DB schema; `npm run db:generate` derives migrations from it.
+- `pokemontcg.ts` — pokemontcg.io API client + write-through cache to the `cards` table. `getOrFetchCard(id)` returns the cached row if its prices are <24h old, otherwise re-fetches.
+- `pricing.ts` — pulls a suggested USD price from a card's `tcgplayer` JSONB (highest market price across foil/normal/reverse-holo variants), falls back to Cardmarket trend price in EUR. Pure function, no I/O.
+- `inventory.ts` — query layer for the public catalog. `getPublicCatalog()` aggregates unsold copies by `card_id`.
+- `claude.ts` — Anthropic vision client. `identifyCards(imageUrl)` returns structured JSON for 1-9 cards from a single photo, with ephemeral prompt caching on the system message. `server-only`.
+- `auth.ts` — admin password check + HMAC-signed cookie helpers (`checkPassword`, `login`, `logout`, `isAdmin`). Uses `next/headers` `cookies()` so it's only callable from Server Components / Route Handlers / Server Actions. `server-only`.
+
+## See also
+
+- `.claude/rules/architecture.md` — Neon singleton policy, secrets via env
+- `.agents/gotchas/server-only-in-scripts.md` — when to mark a lib
+- `.agents/gotchas/drizzle-kit-cli.md` — schema workflow (`db:generate` → `db:migrate`)
+- `db/CLAUDE.md` — generated migration artifacts
