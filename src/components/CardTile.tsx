@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Card, Chip } from "@heroui/react";
 
 import { formatPrice, suggestedPrice } from "@/lib/pricing";
 import type { CatalogEntry } from "@/lib/inventory";
@@ -8,32 +9,35 @@ export function CardTile({ entry }: { entry: CatalogEntry }) {
   const price = suggestedPrice(card);
 
   return (
-    <article className="group flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-2 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="relative aspect-[5/7] overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800">
+    <Card
+      variant="default"
+      className="group flex h-full flex-col overflow-hidden p-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+    >
+      <div className="bg-surface-secondary relative aspect-[5/7] w-full overflow-hidden">
         <Image
           src={card.imageSmall}
           alt={`${card.name} (${card.setName})`}
           fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
-          className="object-contain"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
         />
       </div>
-      <div className="flex flex-col gap-0.5">
-        <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+      <Card.Content className="flex flex-1 flex-col gap-1 p-3">
+        <Card.Title className="text-foreground truncate text-sm font-semibold">
           {card.name}
-        </h3>
-        <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+        </Card.Title>
+        <Card.Description className="text-muted truncate text-xs">
           {card.setName} · #{card.number}
-        </p>
-        <div className="mt-1 flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-            {price ? formatPrice(price) : "—"}
-          </span>
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
-            {available} {available === 1 ? "copy" : "copies"}
-          </span>
-        </div>
-      </div>
-    </article>
+        </Card.Description>
+      </Card.Content>
+      <Card.Footer className="flex items-center justify-between gap-2 px-3 pt-0 pb-3">
+        <span className="text-foreground text-base font-semibold tabular-nums">
+          {price ? formatPrice(price) : "—"}
+        </span>
+        <Chip color="success" variant="soft" size="sm">
+          {available} {available === 1 ? "copy" : "copies"}
+        </Chip>
+      </Card.Footer>
+    </Card>
   );
 }

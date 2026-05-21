@@ -48,7 +48,14 @@ public/             Static assets
 .agents/            Knowledge base — invariants, gotchas, deep dives (lazy-loaded via links)
 .config/wt.toml     Worktree hooks
 docs/               Canonical reference docs — schema, services, flows (browsable)
+DESIGN.md           Design system — tokens, components, do/don't (read before touching UI)
 ```
+
+---
+
+## Design system
+
+UI uses **HeroUI v3** on top of **Tailwind v4**, with `next-themes` driving the `.dark` class and `lucide-react` for icons. Before adding or restyling anything visual, read **[`DESIGN.md`](./DESIGN.md)** — it has the tokens, allowed components, layout rules, and a do/don't list. Do not hardcode color classes (`zinc`, `gray`, `slate`); use semantic tokens (`bg-surface`, `text-muted`, etc.).
 
 ---
 
