@@ -29,7 +29,7 @@ Agents usually run inside a `wt`-created worktree, not the primary `pokemon-card
 
 - **Dynamic port.** Each worktree gets a unique `PORT` hashed from its branch name, written to `.env.local.wt` by `wt`'s `pre-start` hook (see `.config/wt.toml`). Read `PORT` from the environment — never hardcode `3000` in scripts, tests, or debug output.
 - **Shared database.** Every worktree uses the same `DATABASE_URL`, so they share one Neon dev branch. Schema migrations in one worktree affect every other worktree — coordinate before destructive changes.
-- **Symlinked `node_modules`.** `pre-start` symlinks `node_modules` to the primary worktree's copy. Never `rm -rf node_modules` in a worktree — it breaks the symlink source for every other worktree. Run `npm install` in the primary checkout only.
+- **Per-worktree `node_modules`.** `pre-start` runs `npm install` in each new worktree because Next.js (Turbopack) doesn't resolve modules correctly through a symlinked `node_modules`. Worktrees are independent — installing or removing packages in one doesn't affect the others.
 
 Agents operate inside the worktree; the human runs `wt` commands directly. Don't invoke `wt` from tool calls.
 

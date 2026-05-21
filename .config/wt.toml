@@ -6,10 +6,10 @@
 # --- Setup ---
 
 [[pre-start]]
-# Symlink node_modules to the primary worktree's copy. Run `npm install` only
-# in the primary checkout — installing inside a worktree mutates the symlink
-# target and corrupts every other worktree.
-deps = "ln -sf {{ primary_worktree_path }}/node_modules ."
+# Install dependencies in the worktree. Next.js (Turbopack) does not resolve
+# modules correctly through a symlinked `node_modules`, so each worktree needs
+# its own real install.
+deps = "npm ci"
 
 [[pre-start]]
 # Copy ignored files (.env.local, etc.) from the primary worktree so the
