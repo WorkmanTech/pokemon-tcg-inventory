@@ -51,7 +51,7 @@ export const inventoryCards = pgTable(
     condition: cardCondition("condition").notNull(),
     isFoil: boolean("is_foil").notNull().default(false),
     isReverseHolo: boolean("is_reverse_holo").notNull().default(false),
-    photoUrl: text("photo_url").notNull(),
+    photoUrl: text("photo_url"),
     acquiredAt: timestamp("acquired_at", { withTimezone: true }).notNull().defaultNow(),
     notes: text("notes"),
     listedPriceCents: integer("listed_price_cents"),

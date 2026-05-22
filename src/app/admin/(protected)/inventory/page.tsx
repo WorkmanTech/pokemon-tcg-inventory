@@ -1,4 +1,5 @@
 import { Alert, Button, EmptyState, Pagination, buttonVariants } from "@heroui/react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 
 import { listAllForAdmin } from "@/lib/inventory";
@@ -74,15 +75,24 @@ export default async function InventoryListPage({
           </h1>
           <p className="text-muted text-sm">{subtitle}</p>
         </div>
-        <Link
-          href={toggleHref}
-          className={buttonVariants({
-            variant: hideSold ? "primary" : "ghost",
-            size: "sm",
-          })}
-        >
-          {toggleLabel}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={toggleHref}
+            className={buttonVariants({
+              variant: hideSold ? "primary" : "ghost",
+              size: "sm",
+            })}
+          >
+            {toggleLabel}
+          </Link>
+          <Link
+            href="/admin/inventory/new"
+            className={buttonVariants({ variant: "primary", size: "sm" })}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            Add card
+          </Link>
+        </div>
       </header>
 
       {errorMessage && (
@@ -101,14 +111,22 @@ export default async function InventoryListPage({
               No inventory yet
             </h2>
             <p className="text-muted text-sm">
-              Snap a photo of a card to add it to your collection.
+              Snap a photo of a card or add it manually to get started.
             </p>
-            <Link
-              href="/admin/upload"
-              className={buttonVariants({ variant: "primary", size: "sm" })}
-            >
-              Upload a card
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Link
+                href="/admin/upload"
+                className={buttonVariants({ variant: "primary", size: "sm" })}
+              >
+                Upload a card
+              </Link>
+              <Link
+                href="/admin/inventory/new"
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                Add manually
+              </Link>
+            </div>
           </div>
         </EmptyState>
       ) : (

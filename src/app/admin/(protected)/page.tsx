@@ -166,7 +166,7 @@ function ActivityThumb({ entry }: { entry: AdminInventoryRow }) {
   return (
     <div className="bg-surface-secondary relative aspect-[5/7] w-10 shrink-0 overflow-hidden rounded-md">
       <Image
-        src={row.photoUrl}
+        src={row.photoUrl ?? card.imageSmall}
         alt={`${card.name} (${card.setName})`}
         fill
         sizes="2.5rem"

@@ -8,6 +8,13 @@
       "when": 1779397003125,
       "tag": "0000_sticky_the_watchers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1779459294086,
+      "tag": "0001_remarkable_paladin",
+      "breakpoints": true
     }
   ]
 }

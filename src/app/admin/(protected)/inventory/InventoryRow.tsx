@@ -53,7 +53,7 @@ export function InventoryRow({
     <Card variant="default" className={cardClasses}>
       <div className="bg-surface-secondary relative aspect-[5/7] w-16 shrink-0 overflow-hidden rounded-md sm:w-20">
         <Image
-          src={row.photoUrl}
+          src={row.photoUrl ?? card.imageSmall}
           alt={`${card.name} (${card.setName})`}
           fill
           sizes="(max-width: 640px) 4rem, 5rem"
