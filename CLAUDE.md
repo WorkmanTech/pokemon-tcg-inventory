@@ -104,3 +104,12 @@ Long-form, link-discovered knowledge — invariants, gotchas, deep dives that do
 
 - Start at `.agents/README.md` for the index, layout, and entry format.
 - Use `/capture-learning` after non-trivial investigations to add new entries — it classifies the learning and adds the mandatory inbound link so future agents can find it.
+
+---
+
+## Skills (`.claude/skills/`)
+
+Task-triggered procedures. Invoke by typing `/<skill-name>` or by asking in plain English.
+
+- [`/capture-learning`](.claude/skills/capture-learning/SKILL.md) — formalize a non-obvious learning into the right tier of the knowledge base, with the mandatory inbound link.
+- [`/security-audit`](.claude/skills/security-audit/SKILL.md) — full-codebase, multi-agent security audit grounded in current Next.js / Vercel / OWASP guidance. Produces a dated report under `security-audits/`. Use this for periodic audits; use the built-in `/security-review` for per-PR diff scans.

@@ -48,7 +48,7 @@ Directories are created when the first entry is added. None of the subdirectorie
 
 - **Nested `CLAUDE.md`** (root `CLAUDE.md`, plus per-area `CLAUDE.md` files as the project grows) — the index that points here.
 - **`.claude/rules/`** — path-scoped policy. Rule files link to `.agents/` entries for long-form context.
-- **Skills** (`.claude/skills/*/SKILL.md`) — task-triggered procedures. Large runbooks that are genuinely task-scoped live as skills, not here. Current skills: `capture-learning`.
+- **Skills** (`.claude/skills/*/SKILL.md`) — task-triggered procedures. Large runbooks that are genuinely task-scoped live as skills, not here. Current skills: `capture-learning`, `security-audit`.
 
 ## Entry format
 

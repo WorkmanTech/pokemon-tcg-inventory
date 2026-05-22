@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# security audit reports (findings are sensitive — see /security-audit skill)
+/security-audits/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
