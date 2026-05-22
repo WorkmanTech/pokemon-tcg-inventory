@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { AdminInventoryRow } from "@/lib/inventory";
 import type { CardCondition } from "@/lib/schema";
 
-import { deleteInventoryCardAction } from "./actions";
+import { deleteInventoryCardAction, unmarkSoldAction } from "./actions";
 
 const conditionColor: Record<
   CardCondition,
@@ -38,11 +38,14 @@ export function InventoryRow({
   armed?: boolean;
 }) {
   const { row, card } = entry;
+  const isSold = row.soldAt != null;
+  const showArmed = armed && !isSold;
   const deleteHref = `/admin/inventory?confirmDelete=${row.id}&page=${basePage}`;
   const editHref = `/admin/inventory/${row.id}/edit`;
+  const sellHref = `/admin/inventory/${row.id}/sell`;
   const cancelHref = `/admin/inventory?page=${basePage}`;
 
-  const cardClasses = armed
+  const cardClasses = showArmed
     ? "flex flex-row items-center gap-3 overflow-hidden border-danger p-3 ring-1 ring-danger-soft transition-colors sm:gap-4 sm:p-4"
     : "flex flex-row items-center gap-3 overflow-hidden p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:gap-4 sm:p-4";
 
@@ -81,13 +84,13 @@ export function InventoryRow({
               Reverse holo
             </Chip>
           )}
-          {row.soldAt != null && (
+          {isSold && (
             <Chip color="default" variant="primary" size="sm">
               Sold
             </Chip>
           )}
         </div>
-        {armed && (
+        {showArmed && (
           <p className="text-danger mt-1 text-xs font-medium">
             Permanently delete this copy? This can&apos;t be undone.
           </p>
@@ -96,9 +99,9 @@ export function InventoryRow({
 
       <div className="flex shrink-0 flex-col items-end gap-2">
         <span className="text-foreground text-sm font-semibold tabular-nums sm:text-base">
-          {formatCents(row.listedPriceCents)}
+          {formatCents(isSold ? row.soldPriceCents : row.listedPriceCents)}
         </span>
-        {armed ? (
+        {showArmed ? (
           <form
             action={deleteInventoryCardAction}
             className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center"
@@ -120,13 +123,39 @@ export function InventoryRow({
               Confirm delete
             </Button>
           </form>
-        ) : (
-          <div className="flex items-center gap-1.5">
+        ) : isSold ? (
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             <Link
               href={editHref}
               className={buttonVariants({ variant: "secondary", size: "sm" })}
             >
               Edit
+            </Link>
+            <form action={unmarkSoldAction}>
+              <input type="hidden" name="id" value={row.id} />
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                className="text-danger hover:bg-danger-soft"
+              >
+                Unmark
+              </Button>
+            </form>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <Link
+              href={editHref}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+            >
+              Edit
+            </Link>
+            <Link
+              href={sellHref}
+              className={buttonVariants({ variant: "primary", size: "sm" })}
+            >
+              Sell
             </Link>
             <Link
               href={deleteHref}

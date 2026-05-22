@@ -1,4 +1,18 @@
-import { and, asc, count, desc, eq, ilike, isNotNull, isNull, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  gte,
+  ilike,
+  isNotNull,
+  isNull,
+  lt,
+  sum,
+  type SQL,
+} from "drizzle-orm";
 
 import { db } from "./db";
 import { suggestedPrice } from "./pricing";
@@ -104,25 +118,34 @@ export async function getCardDetail(cardId: string): Promise<CatalogEntry | null
 
 export type AdminInventoryRow = { row: InventoryCard; card: Card };
 
-// Lists every inventory_cards row (sold + unsold) joined to its card. Used
-// by /admin/inventory; auth is gated at the route layer. Order is
-// newest-first by inventory_cards.created_at; pagination is offset-based.
+// Lists every inventory_cards row (sold + unsold by default) joined to
+// its card. Used by /admin/inventory; auth is gated at the route layer.
+// Order is newest-first by inventory_cards.created_at; pagination is
+// offset-based. When hideSold=true, sold rows are excluded from both the
+// page slice and the total — the two stay consistent for pagination math.
 export async function listAllForAdmin({
   limit,
   offset,
+  hideSold = false,
 }: {
   limit: number;
   offset: number;
+  hideSold?: boolean;
 }): Promise<{ rows: AdminInventoryRow[]; total: number }> {
+  const where = hideSold ? isNull(inventoryCards.soldAt) : undefined;
+
+  const pageQuery = db
+    .select({ row: inventoryCards, card: cards })
+    .from(inventoryCards)
+    .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
+    .orderBy(desc(inventoryCards.createdAt))
+    .limit(limit)
+    .offset(offset);
+  const totalQuery = db.select({ total: count() }).from(inventoryCards);
+
   const [pageRows, [totals]] = await Promise.all([
-    db
-      .select({ row: inventoryCards, card: cards })
-      .from(inventoryCards)
-      .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
-      .orderBy(desc(inventoryCards.createdAt))
-      .limit(limit)
-      .offset(offset),
-    db.select({ total: count() }).from(inventoryCards),
+    where ? pageQuery.where(where) : pageQuery,
+    where ? totalQuery.where(where) : totalQuery,
   ]);
 
   return { rows: pageRows, total: Number(totals?.total ?? 0) };
@@ -163,6 +186,144 @@ export async function update(id: string, patch: InventoryCardUpdate): Promise<vo
 // canonical catalog. Callers handle auth.
 export async function remove(id: string): Promise<void> {
   await db.delete(inventoryCards).where(eq(inventoryCards.id, id));
+}
+
+// Records a sale. soldAt and soldPriceCents are tied — both move together
+// so the schema-level invariant ("sold_price_cents non-null when sold_at
+// is set") is never violated transiently. Callers handle auth.
+export async function markSold(id: string, soldPriceCents: number): Promise<void> {
+  const now = new Date();
+  await db
+    .update(inventoryCards)
+    .set({ soldAt: now, soldPriceCents, updatedAt: now })
+    .where(eq(inventoryCards.id, id));
+}
+
+// Reverses a sale. Clears both columns in a single statement so the row
+// goes from "sold" back to "available" atomically. Callers handle auth.
+export async function unmarkSold(id: string): Promise<void> {
+  await db
+    .update(inventoryCards)
+    .set({ soldAt: null, soldPriceCents: null, updatedAt: new Date() })
+    .where(eq(inventoryCards.id, id));
+}
+
+export type SalesPeriod = "this-month" | "last-30d" | "this-year" | "all";
+
+export const SALES_PERIODS: readonly SalesPeriod[] = [
+  "this-month",
+  "last-30d",
+  "this-year",
+  "all",
+];
+
+// Resolves a preset to a half-open UTC range. `from` is inclusive, `to`
+// is exclusive. Either may be null when the preset is unbounded on that
+// side. Use new Date(Date.UTC(...)) so the bucket is the same regardless
+// of the server's local timezone.
+function resolveSalesRange(preset: SalesPeriod): {
+  from: Date | null;
+  to: Date | null;
+} {
+  const now = new Date();
+  switch (preset) {
+    case "this-month": {
+      const y = now.getUTCFullYear();
+      const m = now.getUTCMonth();
+      return {
+        from: new Date(Date.UTC(y, m, 1)),
+        to: new Date(Date.UTC(y, m + 1, 1)),
+      };
+    }
+    case "last-30d": {
+      const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+      return { from: new Date(now.getTime() - thirtyDays), to: null };
+    }
+    case "this-year": {
+      const y = now.getUTCFullYear();
+      return {
+        from: new Date(Date.UTC(y, 0, 1)),
+        to: new Date(Date.UTC(y + 1, 0, 1)),
+      };
+    }
+    case "all":
+      return { from: null, to: null };
+  }
+}
+
+function buildSalesWhere(preset: SalesPeriod): SQL {
+  const { from, to } = resolveSalesRange(preset);
+  const clauses: SQL[] = [isNotNull(inventoryCards.soldAt)];
+  if (from) clauses.push(gte(inventoryCards.soldAt, from));
+  if (to) clauses.push(lt(inventoryCards.soldAt, to));
+  return clauses.length === 1 ? clauses[0] : (and(...clauses) as SQL);
+}
+
+// Lists sold inventory_cards rows joined to their cards, newest sale
+// first, within the period. Caps at `limit` rows (default 200) so the
+// page never renders thousands of Cards. Auth gated at the route layer.
+export async function getSoldHistory({
+  preset,
+  limit = 200,
+}: {
+  preset: SalesPeriod;
+  limit?: number;
+}): Promise<AdminInventoryRow[]> {
+  return db
+    .select({ row: inventoryCards, card: cards })
+    .from(inventoryCards)
+    .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
+    .where(buildSalesWhere(preset))
+    .orderBy(desc(inventoryCards.soldAt))
+    .limit(limit);
+}
+
+// Rollup counts for the admin dashboard. `total` is every row;
+// `available` filters out sold; `uniqueAvailable` counts distinct cards
+// that have at least one unsold copy (the public catalog's card count).
+export async function getInventoryCounts(): Promise<{
+  total: number;
+  available: number;
+  uniqueAvailable: number;
+}> {
+  const [[totalRow], [availRow], [uniqueRow]] = await Promise.all([
+    db.select({ n: count() }).from(inventoryCards),
+    db
+      .select({ n: count() })
+      .from(inventoryCards)
+      .where(isNull(inventoryCards.soldAt)),
+    db
+      .select({ n: countDistinct(inventoryCards.cardId) })
+      .from(inventoryCards)
+      .where(isNull(inventoryCards.soldAt)),
+  ]);
+
+  return {
+    total: Number(totalRow?.n ?? 0),
+    available: Number(availRow?.n ?? 0),
+    uniqueAvailable: Number(uniqueRow?.n ?? 0),
+  };
+}
+
+// Aggregated revenue + count over the period, computed in SQL. Drizzle's
+// sum() returns a numeric string; coerce to Number for math/format.
+export async function getSalesTotals({
+  preset,
+}: {
+  preset: SalesPeriod;
+}): Promise<{ revenueCents: number; count: number }> {
+  const [row] = await db
+    .select({
+      revenue: sum(inventoryCards.soldPriceCents),
+      count: count(),
+    })
+    .from(inventoryCards)
+    .where(buildSalesWhere(preset));
+
+  return {
+    revenueCents: Number(row?.revenue ?? 0),
+    count: Number(row?.count ?? 0),
+  };
 }
 
 // Distinct set names + rarities for populating the catalog filter

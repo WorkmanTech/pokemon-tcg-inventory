@@ -10,16 +10,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LocalDateTime } from "@/components/LocalDateTime";
 import { getById } from "@/lib/inventory";
 import { formatPrice, suggestedPrice } from "@/lib/pricing";
 import { cardCondition } from "@/lib/schema";
 
-import { updateInventoryCardAction } from "../../actions";
+import { unmarkSoldAction, updateInventoryCardAction } from "../../actions";
 
 const ERROR_COPY: Record<string, string> = {
   price: "Enter a valid dollar amount (e.g. 12.34) or leave it blank.",
   condition: "Pick a condition from the list.",
 };
+
+const priceFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
 function centsToDollarsInput(cents: number | null | undefined): string {
   if (cents == null) return "";
@@ -192,6 +198,58 @@ export default async function EditInventoryCardPage({
           </Button>
         </div>
       </form>
+
+      {row.soldAt != null ? (
+        <Card variant="default" className="flex flex-col gap-3 p-4 sm:p-6">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-foreground text-base font-semibold">Sale</h2>
+            <p className="text-muted text-sm">
+              Sold for{" "}
+              <span className="text-foreground font-medium tabular-nums">
+                {row.soldPriceCents != null
+                  ? priceFormatter.format(row.soldPriceCents / 100)
+                  : "—"}
+              </span>{" "}
+              on{" "}
+              <span className="text-foreground font-medium">
+                <LocalDateTime iso={row.soldAt.toISOString()} />
+              </span>
+              .
+            </p>
+            <p className="text-muted text-xs">
+              Unmarking clears the sale and puts this copy back in the public catalog.
+            </p>
+          </div>
+          <form action={unmarkSoldAction} className="flex justify-end">
+            <input type="hidden" name="id" value={row.id} />
+            <Button
+              type="submit"
+              variant="ghost"
+              className="text-danger hover:bg-danger-soft"
+            >
+              Unmark sold
+            </Button>
+          </form>
+        </Card>
+      ) : (
+        <Card variant="default" className="flex flex-col gap-3 p-4 sm:p-6">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-foreground text-base font-semibold">Sale</h2>
+            <p className="text-muted text-sm">
+              This copy is available. Recording a sale will remove it from the
+              public catalog.
+            </p>
+          </div>
+          <div className="flex justify-end">
+            <Link
+              href={`/admin/inventory/${row.id}/sell`}
+              className={buttonVariants({ variant: "primary" })}
+            >
+              Mark sold
+            </Link>
+          </div>
+        </Card>
+      )}
     </section>
   );
 }

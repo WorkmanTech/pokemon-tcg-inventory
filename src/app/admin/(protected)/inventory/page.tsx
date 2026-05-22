@@ -1,4 +1,4 @@
-import { Button, EmptyState, Pagination, buttonVariants } from "@heroui/react";
+import { Alert, Button, EmptyState, Pagination, buttonVariants } from "@heroui/react";
 import Link from "next/link";
 
 import { listAllForAdmin } from "@/lib/inventory";
@@ -6,6 +6,11 @@ import { listAllForAdmin } from "@/lib/inventory";
 import { InventoryRow } from "./InventoryRow";
 
 const PAGE_SIZE = 50;
+
+const ERROR_COPY: Record<string, string> = {
+  "sold-delete":
+    "Sold copies are historical record — unmark before deleting if you really need to.",
+};
 
 function parsePage(value: string | undefined): number {
   const n = Number(value);
@@ -16,14 +21,28 @@ function parsePage(value: string | undefined): number {
 export default async function InventoryListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; confirmDelete?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    confirmDelete?: string;
+    hideSold?: string;
+    error?: string;
+  }>;
 }) {
   const params = await searchParams;
   const page = parsePage(params.page);
   const offset = (page - 1) * PAGE_SIZE;
   const confirmDelete = params.confirmDelete ?? null;
+  const hideSold = params.hideSold === "1";
+  const errorMessage = params.error ? (ERROR_COPY[params.error] ?? null) : null;
 
-  const { rows, total } = await listAllForAdmin({ limit: PAGE_SIZE, offset });
+  const { rows, total } = await listAllForAdmin({
+    limit: PAGE_SIZE,
+    offset,
+    hideSold,
+  });
+
+  const toggleHref = hideSold ? "/admin/inventory" : "/admin/inventory?hideSold=1";
+  const toggleLabel = hideSold ? "Show sold" : "Hide sold";
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const start = total === 0 ? 0 : offset + 1;
@@ -31,19 +50,49 @@ export default async function InventoryListPage({
 
   const prevPage = page > 1 ? page - 1 : null;
   const nextPage = page < totalPages ? page + 1 : null;
+  const pageHref = (n: number): string => {
+    const sp = new URLSearchParams();
+    if (n !== 1) sp.set("page", String(n));
+    if (hideSold) sp.set("hideSold", "1");
+    const qs = sp.toString();
+    return qs ? `/admin/inventory?${qs}` : "/admin/inventory";
+  };
+
+  const subtitle =
+    total === 0
+      ? hideSold
+        ? "No unsold copies right now."
+        : "All physical copies you own. Upload one to get started."
+      : `${hideSold ? "Unsold copies" : "All physical copies you own"} — ${total} ${total === 1 ? "row" : "rows"}.`;
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
-          Inventory
-        </h1>
-        <p className="text-muted text-sm">
-          {total === 0
-            ? "All physical copies you own. Upload one to get started."
-            : `All physical copies you own — ${total} ${total === 1 ? "row" : "rows"}.`}
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
+            Inventory
+          </h1>
+          <p className="text-muted text-sm">{subtitle}</p>
+        </div>
+        <Link
+          href={toggleHref}
+          className={buttonVariants({
+            variant: hideSold ? "primary" : "ghost",
+            size: "sm",
+          })}
+        >
+          {toggleLabel}
+        </Link>
       </header>
+
+      {errorMessage && (
+        <Alert status="warning">
+          <Alert.Content>
+            <Alert.Title>Can&apos;t delete a sold copy</Alert.Title>
+            <Alert.Description>{errorMessage}</Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
 
       {total === 0 ? (
         <EmptyState className="border-separator bg-surface rounded-xl border p-8 text-center">
@@ -85,7 +134,7 @@ export default async function InventoryListPage({
             <Pagination.Item>
               {prevPage != null ? (
                 <Link
-                  href={`/admin/inventory?page=${prevPage}`}
+                  href={pageHref(prevPage)}
                   className={buttonVariants({ variant: "secondary", size: "sm" })}
                 >
                   Previous
@@ -99,7 +148,7 @@ export default async function InventoryListPage({
             <Pagination.Item>
               {nextPage != null ? (
                 <Link
-                  href={`/admin/inventory?page=${nextPage}`}
+                  href={pageHref(nextPage)}
                   className={buttonVariants({ variant: "secondary", size: "sm" })}
                 >
                   Next
