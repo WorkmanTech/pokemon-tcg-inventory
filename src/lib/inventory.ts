@@ -2,7 +2,13 @@ import { and, asc, count, desc, eq, ilike, isNotNull, isNull, type SQL } from "d
 
 import { db } from "./db";
 import { suggestedPrice } from "./pricing";
-import { cards, inventoryCards, type Card } from "./schema";
+import {
+  cards,
+  inventoryCards,
+  type Card,
+  type CardCondition,
+  type InventoryCard,
+} from "./schema";
 
 export type CatalogEntry = {
   card: Card;
@@ -94,6 +100,69 @@ export async function getCardDetail(cardId: string): Promise<CatalogEntry | null
 
   if (!row) return null;
   return { card: row.card, available: Number(row.available) };
+}
+
+export type AdminInventoryRow = { row: InventoryCard; card: Card };
+
+// Lists every inventory_cards row (sold + unsold) joined to its card. Used
+// by /admin/inventory; auth is gated at the route layer. Order is
+// newest-first by inventory_cards.created_at; pagination is offset-based.
+export async function listAllForAdmin({
+  limit,
+  offset,
+}: {
+  limit: number;
+  offset: number;
+}): Promise<{ rows: AdminInventoryRow[]; total: number }> {
+  const [pageRows, [totals]] = await Promise.all([
+    db
+      .select({ row: inventoryCards, card: cards })
+      .from(inventoryCards)
+      .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
+      .orderBy(desc(inventoryCards.createdAt))
+      .limit(limit)
+      .offset(offset),
+    db.select({ total: count() }).from(inventoryCards),
+  ]);
+
+  return { rows: pageRows, total: Number(totals?.total ?? 0) };
+}
+
+// Single row by primary key, joined to its card. Returns null when no row
+// matches — callers should 404 in that case.
+export async function getById(id: string): Promise<AdminInventoryRow | null> {
+  const [row] = await db
+    .select({ row: inventoryCards, card: cards })
+    .from(inventoryCards)
+    .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
+    .where(eq(inventoryCards.id, id))
+    .limit(1);
+
+  return row ?? null;
+}
+
+export type InventoryCardUpdate = {
+  condition?: CardCondition;
+  isFoil?: boolean;
+  isReverseHolo?: boolean;
+  notes?: string | null;
+  listedPriceCents?: number | null;
+};
+
+// Patches the mutable fields of a single inventory_cards row. Bumps
+// updatedAt — the schema has no trigger for that. Callers handle auth.
+export async function update(id: string, patch: InventoryCardUpdate): Promise<void> {
+  await db
+    .update(inventoryCards)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(inventoryCards.id, id));
+}
+
+// Deletes a single inventory_cards row. The cards FK is ON DELETE NO
+// ACTION from the other side, so removing a copy never touches the
+// canonical catalog. Callers handle auth.
+export async function remove(id: string): Promise<void> {
+  await db.delete(inventoryCards).where(eq(inventoryCards.id, id));
 }
 
 // Distinct set names + rarities for populating the catalog filter
