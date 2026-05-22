@@ -5,6 +5,13 @@ on:
     types: [published]
   workflow_dispatch:
 
+# Least-privilege GITHUB_TOKEN. This job only checks out code and calls
+# Vercel/Neon; it never writes to the repo. Per-step elevations can be added
+# if a future step needs more.
+# https://docs.github.com/en/actions/reference/security/secure-use
+permissions:
+  contents: read
+
 concurrency:
   group: vercel-prod
   cancel-in-progress: false
@@ -17,15 +24,21 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Third-party actions pinned to full commit SHAs. Tags are mutable; SHAs
+      # are not. Dependabot's `github-actions` ecosystem auto-bumps these.
+      # https://docs.github.com/en/actions/reference/security/secure-use#use-specific-commit-shas
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
 
+      # Pin the Vercel CLI to a specific version. `@latest` runs whatever the
+      # current published version happens to be — a compromised release would
+      # have a direct path to DATABASE_URL and VERCEL_TOKEN below.
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global vercel@54.4.1
 
       - name: Install dependencies
         run: npm ci
