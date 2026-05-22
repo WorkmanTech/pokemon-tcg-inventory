@@ -14,7 +14,7 @@ When a slice is in progress its row links to a per-slice plan; once shipped, lin
 | 4   | Photo upload + identify | ⏳ next — [`plans/slice-4-photo-upload-identify/`](plans/slice-4-photo-upload-identify/AGENT_INIT.md) — mobile capture → Blob → Claude vision → persist `inventory_cards`            |
 | 5   | Inventory management    | ⏳ — [`plans/slice-5-inventory-management/`](plans/slice-5-inventory-management/AGENT_INIT.md) — `/admin/inventory` list + edit copy (condition, foil, notes, listed price) + delete |
 | 6   | Sales workflow          | ⏳ — [`plans/slice-6-sales-workflow/`](plans/slice-6-sales-workflow/AGENT_INIT.md) — mark sold / unsold, `soldPriceCents`, sales history, basic totals                               |
-| 7   | Catalog polish          | ⏳ — [`plans/slice-7-catalog-polish/`](plans/slice-7-catalog-polish/AGENT_INIT.md) — per-card detail page (with **lazy price refresh** on open), search/filter, sort                 |
+| 7   | Catalog polish          | ✅ shipped — [`aca6874`](https://github.com/) per-card detail page (with **lazy price refresh** on open), search/filter, sort                                                       |
 | 8   | Multi-inventory         | ❓ maybe — [`plans/slice-8-multi-inventory/`](plans/slice-8-multi-inventory/AGENT_INIT.md) — switch/create/archive inventories, only if the single-bucket UX hurts                   |
 
 Legend: ✅ shipped · 🟡 in progress · ⏳ planned · ❓ stretch

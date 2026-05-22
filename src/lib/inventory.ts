@@ -1,6 +1,7 @@
-import { asc, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, isNotNull, isNull, type SQL } from "drizzle-orm";
 
 import { db } from "./db";
+import { suggestedPrice } from "./pricing";
 import { cards, inventoryCards, type Card } from "./schema";
 
 export type CatalogEntry = {
@@ -8,19 +9,114 @@ export type CatalogEntry = {
   available: number;
 };
 
-// Returns one row per distinct card_id with at least one unsold copy. Used
-// for the public catalog; no auth required.
-export async function getPublicCatalog(): Promise<CatalogEntry[]> {
-  const rows = await db
+export type CatalogSort = "name" | "price-desc" | "price-asc" | "newest" | "available-desc";
+
+export type CatalogFilter = {
+  search?: string;
+  set?: string;
+  rarity?: string;
+  foil?: boolean;
+  sort?: CatalogSort;
+};
+
+// Escape ILIKE wildcards so a user searching for "foo_bar" doesn't get the
+// SQL meaning of `_` (any single char) or `%` (any run of chars).
+function escapeIlike(s: string): string {
+  return s.replace(/[\\%_]/g, "\\$&");
+}
+
+function buildWhere(filter: CatalogFilter): SQL | undefined {
+  const clauses: SQL[] = [isNull(inventoryCards.soldAt)];
+  if (filter.search?.trim()) {
+    clauses.push(ilike(cards.name, `%${escapeIlike(filter.search.trim())}%`));
+  }
+  if (filter.set) clauses.push(eq(cards.setName, filter.set));
+  if (filter.rarity) clauses.push(eq(cards.rarity, filter.rarity));
+  if (filter.foil) clauses.push(eq(inventoryCards.isFoil, true));
+  return clauses.length === 1 ? clauses[0] : and(...clauses);
+}
+
+// Returns one row per distinct card_id with at least one unsold copy
+// matching the filter. Used for the public catalog; no auth required.
+export async function getPublicCatalog(filter: CatalogFilter = {}): Promise<CatalogEntry[]> {
+  const availableCount = count(inventoryCards.id);
+
+  const baseQuery = db
+    .select({
+      card: cards,
+      available: availableCount,
+    })
+    .from(inventoryCards)
+    .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
+    .where(buildWhere(filter))
+    .groupBy(cards.id);
+
+  // Price sorts run in JS after the fetch (suggestedPrice unpacks JSONB).
+  // TODO: push down to SQL once the catalog is big enough for it to matter.
+  const sort: CatalogSort = filter.sort ?? "name";
+  const query =
+    sort === "newest"
+      ? baseQuery.orderBy(desc(cards.createdAt))
+      : sort === "available-desc"
+        ? baseQuery.orderBy(desc(availableCount), asc(cards.name))
+        : baseQuery.orderBy(asc(cards.name));
+
+  const rows = await query;
+  const entries = rows.map((r) => ({ card: r.card, available: Number(r.available) }));
+
+  if (sort === "price-desc" || sort === "price-asc") {
+    const dir = sort === "price-desc" ? -1 : 1;
+    entries.sort((a, b) => {
+      const ap = suggestedPrice(a.card)?.amount;
+      const bp = suggestedPrice(b.card)?.amount;
+      if (ap == null && bp == null) return a.card.name.localeCompare(b.card.name);
+      if (ap == null) return 1;
+      if (bp == null) return -1;
+      return (ap - bp) * dir;
+    });
+  }
+
+  return entries;
+}
+
+// Returns the card plus its unsold-copy count, or null if the card has no
+// unsold copies. Used by the public detail page — sold-out cards 404.
+export async function getCardDetail(cardId: string): Promise<CatalogEntry | null> {
+  const [row] = await db
     .select({
       card: cards,
       available: count(inventoryCards.id),
     })
     .from(inventoryCards)
     .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
-    .where(isNull(inventoryCards.soldAt))
-    .groupBy(cards.id)
-    .orderBy(asc(cards.name));
+    .where(and(eq(cards.id, cardId), isNull(inventoryCards.soldAt)))
+    .groupBy(cards.id);
 
-  return rows.map((r) => ({ card: r.card, available: Number(r.available) }));
+  if (!row) return null;
+  return { card: row.card, available: Number(row.available) };
+}
+
+// Distinct set names + rarities for populating the catalog filter
+// dropdowns. Sourced from the `cards` table — every card the app knows
+// about contributes, even if its copies are currently sold out.
+export async function getCatalogFilterOptions(): Promise<{
+  sets: string[];
+  rarities: string[];
+}> {
+  const [setRows, rarityRows] = await Promise.all([
+    db
+      .selectDistinct({ value: cards.setName })
+      .from(cards)
+      .orderBy(asc(cards.setName)),
+    db
+      .selectDistinct({ value: cards.rarity })
+      .from(cards)
+      .where(isNotNull(cards.rarity))
+      .orderBy(asc(cards.rarity)),
+  ]);
+
+  return {
+    sets: setRows.map((r) => r.value),
+    rarities: rarityRows.map((r) => r.value).filter((v): v is string => v !== null),
+  };
 }

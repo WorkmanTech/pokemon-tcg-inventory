@@ -6,7 +6,11 @@ The lazy refresh is the replacement for the daily price-refresh cron that was or
 
 ## Status
 
-**🟡 Not yet planned in detail.** Plan first, then execute.
+**🟡 Planned, ready to execute.** Tasks in order:
+
+1. [`01-card-detail-page.md`](01-card-detail-page.md) — `/card/[id]` async Server Component, lazy refresh via `getOrFetchCard`, sold-out → 404, tile→detail link.
+2. [`02-list-filter-sort.md`](02-list-filter-sort.md) — set / rarity / foil filters + sort, driven by URL search params on `/`.
+3. [`03-search-and-polish.md`](03-search-and-polish.md) — debounced name search, filter-aware empty state, "Prices refreshed Nh ago" caption.
 
 **Depends on:** Nothing structurally — works on top of the existing public catalog and `cards` table. Practically you want slice 4 in place so there's enough variety in the catalog to make filtering worthwhile, but it's not a hard dependency.
 
@@ -49,18 +53,18 @@ src/lib/inventory.ts          # add: getPublicCatalog(filter), getCardDetail(id)
 
 UI rough cut for `/card/[id]`: large `images.large` (already on the cards row), name + set + number + rarity, suggested price, "N available" badge, set-info / external pokemontcg link. Optionally a small "Prices refreshed N hours ago" caption to make the lazy-refresh user-visible.
 
-## Open questions to resolve when planning
+## Resolved decisions
 
-- **Search backend.** ILIKE on `cards.name` is fine for small catalogs. A more sophisticated `pg_trgm` / full-text search is overkill until the catalog crosses a few hundred cards. Default to ILIKE.
-- **Filter shape.** Set name (dropdown of distinct values), rarity (dropdown), foil (toggle), price range (slider — probably skip for v1). Decide what's worth shipping in v1; punt the rest to a follow-up.
-- **Sort options.** Name, suggested price, recency (most recently added), available count. Default sort stays alphabetical (current behavior).
-- **Detail-page caching.** `revalidate = 0` runs the lazy refresh per request, which is correct semantically but means the detail page does a DB query and possibly a pokemontcg fetch on every hit. Acceptable for personal-scale traffic; reconsider if it shows up in observability.
-- **404 handling.** What happens for `/card/<id>` where the card exists but no `inventory_cards` rows do? Probably 404 — sold-out cards shouldn't be deep-linkable from the public site. Decide and document.
-- **Search input UX.** A pure `<form method="get">` requires a submit button. A `"use client"` debounced input feels nicer but is a deviation from the server-first rule. Pick the simpler one unless the UX really suffers.
+- **Search backend.** ILIKE on `cards.name`. `pg_trgm` / full-text is deferred until the catalog grows past a few hundred cards.
+- **Filter shape.** Set name (dropdown), rarity (dropdown), foil (toggle). Price range deferred (suggested-price filter is brittle and the catalog is small).
+- **Sort options.** Name (default asc), price (high→low and low→high), newest, available-desc. Price sort is computed in JS post-query for v1 since the catalog is small; pushed down only when it matters.
+- **Detail-page caching.** `revalidate = 0` — runs the lazy refresh per request. Acceptable for personal-scale traffic; reconsider if it shows up in observability.
+- **404 handling.** Sold-out cards (no unsold `inventory_cards`) 404 — public deep-links should only point at things you can actually buy.
+- **Search input UX.** Form-GET in task 02 (set/rarity/foil/sort all submit-on-Apply), plus a debounced `"use client"` `SearchInput` in task 03 that updates the URL on the fly. The debounce gives the right UX without leaking data fetching into the client — the server still re-renders from search params.
 
 ## Next step
 
-Plan numbered tasks via [`plans/README.md`](../README.md) conventions. Likely 3 tasks: detail page (with lazy refresh) → list-page filter/sort → polish (search input + empty states).
+Start with [`01-card-detail-page.md`](01-card-detail-page.md). Each task is one PR.
 
 ## Out of scope for this slice
 

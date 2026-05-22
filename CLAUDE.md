@@ -80,6 +80,7 @@ Setup / tooling pitfalls discovered during scaffolding. Read when you're about t
 
 - [`drizzle-kit-cli`](.agents/gotchas/drizzle-kit-cli.md) — `.env.local` isn't auto-loaded; `push` needs a TTY (use `migrate` from agents/CI).
 - [`server-only-in-scripts`](.agents/gotchas/server-only-in-scripts.md) — when to use the marker, and why it breaks `tsx scripts/*.ts`.
+- [`npm-audit-overrides`](.agents/gotchas/npm-audit-overrides.md) — why `npm audit fix --force` would downgrade Next/drizzle-kit; use scoped `overrides` instead.
 
 ---
 

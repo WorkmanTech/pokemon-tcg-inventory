@@ -1,9 +1,31 @@
+import Link from "next/link";
+
 import type { CatalogEntry } from "@/lib/inventory";
 
 import { CardTile } from "./CardTile";
 
-export function Catalog({ entries }: { entries: CatalogEntry[] }) {
+export function Catalog({
+  entries,
+  filtersActive = false,
+}: {
+  entries: CatalogEntry[];
+  filtersActive?: boolean;
+}) {
   if (entries.length === 0) {
+    if (filtersActive) {
+      return (
+        <div className="border-separator/60 bg-surface/40 flex min-h-[40vh] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-8 text-center">
+          <p className="text-foreground text-base font-medium">No cards match those filters.</p>
+          <Link
+            href="/"
+            className="text-muted hover:text-foreground text-sm underline-offset-4 transition-colors hover:underline"
+          >
+            Clear filters
+          </Link>
+        </div>
+      );
+    }
+
     return (
       <div className="border-separator/60 bg-surface/40 flex min-h-[40vh] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-8 text-center">
         <p className="text-foreground text-base font-medium">No cards available yet.</p>
