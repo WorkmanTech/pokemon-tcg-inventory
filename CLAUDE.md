@@ -82,6 +82,7 @@ Setup / tooling pitfalls discovered during scaffolding. Read when you're about t
 - [`server-only-in-scripts`](.agents/gotchas/server-only-in-scripts.md) — when to use the marker, and why it breaks `tsx scripts/*.ts`.
 - [`npm-audit-overrides`](.agents/gotchas/npm-audit-overrides.md) — why `npm audit fix --force` would downgrade Next/drizzle-kit; use scoped `overrides` instead.
 - [`vercel-blob-private-store`](.agents/gotchas/vercel-blob-private-store.md) — "CORS errors" from `vercel.com/api/blob` usually mean a private store, not a CORS bug.
+- [`vercel-framework-preset`](.agents/gotchas/vercel-framework-preset.md) — "Ready" deployment serving Vercel's edge 404 on every route usually means the Next.js framework preset isn't set; `vercel.json` declares it.
 
 ---
 
