@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pokemon Cards Inventory
 
-## Getting Started
+A personal inventory app for tracking Pokemon TCG cards. Snap a photo, let Claude identify the cards, and track condition, foil, notes, and listed prices against live pokemontcg.io market data.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind v4 · HeroUI v3 · Drizzle ORM on Neon (Postgres) · Vercel Blob · Anthropic Claude (Sonnet vision) · Vitest 4. Hosted on Vercel.
+
+## Features
+
+- **Public catalog** at `/` — unsold copies with live pricing from pokemontcg.io.
+- **Per-card detail page** at `/card/[id]` — lazy price refresh on open (>24h stale), search/filter/sort on the list.
+- **Admin shell** at `/admin` behind a single shared password + signed-cookie session.
+- **Photo upload + identify** — mobile capture → Vercel Blob → Claude vision → confirm matches → persist.
+- **Inventory management** — list, edit (condition, foil, notes, listed price), delete.
+
+See [`ROADMAP.md`](ROADMAP.md) for the full slice-by-slice plan and current status.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # fill in DATABASE_URL, ANTHROPIC_API_KEY, ADMIN_PASSWORD, COOKIE_SECRET, BLOB_READ_WRITE_TOKEN
+npm install
+npm run db:migrate           # apply Drizzle migrations to the Neon branch
+npm run seed                 # optional — seed a couple of sample cards
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.example` documents every required and optional variable.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command              | Purpose                                  |
+| -------------------- | ---------------------------------------- |
+| `npm run dev`        | Next.js dev server (Turbopack)           |
+| `npm run build`      | Production build                         |
+| `npm run start`      | Run the production build locally         |
+| `npm run lint`       | ESLint (`lint:fix` to autofix)           |
+| `npm run format`     | Prettier (`format:check` to verify)      |
+| `npm run typecheck`  | `tsc --noEmit`                           |
+| `npm run test`       | Vitest watch (`test:run` for single run) |
+| `npm run db:generate`| Generate a Drizzle migration from schema |
+| `npm run db:migrate` | Apply pending migrations                 |
+| `npm run db:studio`  | Drizzle Studio                           |
+| `npm run seed`       | Seed sample inventory                    |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/app/           App Router routes, layouts, pages, route handlers
+src/lib/           Shared modules (Neon client, auth, claude, pokemontcg, ...)
+db/                Drizzle schema + generated migrations
+public/            Static assets
+docs/              Canonical reference docs — schema, services, flows
+plans/             Per-slice planning artifacts
+DESIGN.md          Design system — tokens, components, do/don't
+ROADMAP.md         High-level direction (sliced)
+CLAUDE.md          Agent-facing project guide
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Long-form docs live under [`docs/`](docs/README.md) — schema, migrations workflow, pokemontcg.io contract, and the Claude vision prompt contract.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+Single Neon Postgres instance backs every environment. All worktrees currently share the same dev branch, so schema migrations are cross-worktree — coordinate before destructive changes. See [`docs/database/migrations.md`](docs/database/migrations.md).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hosted on Vercel. Environment variables come from the Vercel project settings; `.env.example` is the contract. Pushes to `main` deploy production; PRs get preview deployments.
