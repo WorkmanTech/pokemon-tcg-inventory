@@ -41,6 +41,7 @@ npm run dev                  # http://localhost:3000
 | `npm run db:migrate` | Apply pending migrations                 |
 | `npm run db:studio`  | Drizzle Studio                           |
 | `npm run seed`       | Seed sample inventory                    |
+| `./scripts/deploy.sh`| Preflight checks + `vercel --prod`       |
 
 ## Project layout
 
@@ -64,4 +65,12 @@ Single Neon Postgres instance backs every environment. All worktrees currently s
 
 ## Deployment
 
-Hosted on Vercel. Environment variables come from the Vercel project settings; `.env.example` is the contract. Pushes to `main` deploy production; PRs get preview deployments.
+Hosted on Vercel. **Manual deploys only** — GitHub auto-deploy is intentionally off, so a stray push can't ship. Environment variables come from the Vercel project settings; `.env.example` is the contract.
+
+To ship a production build:
+
+```bash
+./scripts/deploy.sh
+```
+
+The script runs `typecheck` → `lint` → `test:run` → `build` → `vercel --prod`. The Vercel CLI must be installed and linked (`vercel link`) — see [`scripts/deploy.sh`](scripts/deploy.sh).

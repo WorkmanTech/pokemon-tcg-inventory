@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { isAdmin } from "@/lib/auth";
@@ -63,6 +64,8 @@ export async function updateInventoryCardAction(formData: FormData): Promise<voi
   };
 
   await update(id, patch);
+  revalidatePath("/admin/inventory");
+  revalidatePath("/");
   redirect("/admin/inventory");
 }
 
@@ -80,5 +83,7 @@ export async function deleteInventoryCardAction(formData: FormData): Promise<voi
   const page = /^\d+$/.test(pageRaw) ? pageRaw : "1";
 
   await remove(id);
+  revalidatePath("/admin/inventory");
+  revalidatePath("/");
   redirect(`/admin/inventory?page=${page}`);
 }

@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { isAdmin } from "@/lib/auth";
 import { identifyCards, type IdentifiedCard } from "@/lib/claude";
 import { db } from "@/lib/db";
@@ -74,6 +76,11 @@ export async function persistAction(picks: ConfirmedPick[]): Promise<PersistActi
         photoUrl: pick.photoUrl,
       });
       saved++;
+    }
+
+    if (saved > 0) {
+      revalidatePath("/admin/inventory");
+      revalidatePath("/");
     }
 
     return { saved };
