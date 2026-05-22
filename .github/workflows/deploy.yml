@@ -27,6 +27,17 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
+      - name: Install dependencies
+        run: npm ci
+
+      # Migrate prod first so a broken migration aborts the deploy before we
+      # build/upload. DATABASE_URL is held as a GitHub Secret here because
+      # Vercel's Sensitive env vars can't be exfiltrated by `vercel pull`.
+      - name: Migrate production DB
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
       - name: Pull Vercel environment
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
