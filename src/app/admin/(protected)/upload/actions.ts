@@ -1,11 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { isAdmin } from "@/lib/auth";
 import { identifyCards, type IdentifiedCard } from "@/lib/claude";
 import { db } from "@/lib/db";
 import { getOrFetchCard, searchCards, type PokemonTcgApiCard } from "@/lib/pokemontcg";
+import { checkIdentifyRateLimit } from "@/lib/rate-limit";
 import { inventories, inventoryCards, type CardCondition } from "@/lib/schema";
 
 export type IdentifyResultEntry = {
@@ -18,6 +20,14 @@ export type IdentifyActionResult = { results: IdentifyResultEntry[] } | { error:
 export async function identifyAction(blobUrl: string): Promise<IdentifyActionResult> {
   if (!(await isAdmin())) {
     return { error: "unauthorized" };
+  }
+
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const rl = await checkIdentifyRateLimit(ip);
+  if (!rl.ok) {
+    const waitSec = Math.max(1, Math.ceil((rl.resetMs - Date.now()) / 1000));
+    return { error: `Rate limit exceeded. Try again in ${waitSec}s.` };
   }
 
   try {
