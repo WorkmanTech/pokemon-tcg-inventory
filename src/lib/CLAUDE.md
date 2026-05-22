@@ -26,4 +26,5 @@ Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
 - `.claude/rules/architecture.md` — Neon singleton policy, secrets via env
 - `.agents/gotchas/server-only-in-scripts.md` — when to mark a lib
 - `.agents/gotchas/drizzle-kit-cli.md` — schema workflow (`db:generate` → `db:migrate`)
+- `.agents/gotchas/anthropic-tool-strict-schema.md` — `strict: true` on a Claude tool requires `additionalProperties: false` on every nested object in `input_schema`
 - `db/CLAUDE.md` — generated migration artifacts

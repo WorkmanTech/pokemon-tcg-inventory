@@ -1,6 +1,7 @@
 import { Catalog } from "@/components/Catalog";
 import { CatalogFilters } from "@/components/CatalogFilters";
 import { SiteHeader } from "@/components/SiteHeader";
+import { isAdmin } from "@/lib/auth";
 import {
   getCatalogFilterOptions,
   getPublicCatalog,
@@ -8,11 +9,12 @@ import {
   type CatalogSort,
 } from "@/lib/inventory";
 
-// Revalidate the catalog every minute. Card prices update daily upstream
-// and inventory changes are rare — minute-level freshness is plenty.
-// Next caches filtered renders separately per full URL, so shareable
-// filter links stay snappy without dropping the cache.
-export const revalidate = 60;
+// `isAdmin()` reads cookies, which opts this page out of static rendering.
+// That's the right behavior — the Upload CTA in the header depends on the
+// requester's auth state, so we can't cache one HTML payload for everyone.
+// Filter/sort state still ships per-URL via searchParams; we just can't
+// cache the rendered output across requests.
+export const dynamic = "force-dynamic";
 
 const ALLOWED_SORTS: readonly CatalogSort[] = [
   "name",
@@ -52,14 +54,15 @@ export default async function Home({
   const sp = await searchParams;
   const filter = parseFilter(sp);
 
-  const [entries, options] = await Promise.all([
+  const [entries, options, admin] = await Promise.all([
     getPublicCatalog(filter),
     getCatalogFilterOptions(),
+    isAdmin(),
   ]);
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader isAdmin={admin} />
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
         <section className="flex flex-col gap-1">
           <h1 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">

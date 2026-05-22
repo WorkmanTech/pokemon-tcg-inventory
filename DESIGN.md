@@ -83,8 +83,53 @@ There is **no `HeroUIProvider`** in v3 (unlike v2). Components work directly via
 
 - **Mobile-first.** Default classes target the smallest viewport; `sm:` `md:` `lg:` add wider variants. No `max-` breakpoints.
 - **Page shell.** `mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 sm:py-10` is the canonical container — keep it consistent across routes.
-- **Sticky glass header.** `SiteHeader` (in `src/components/`) is the chrome for every public route. `bg-background/70 backdrop-blur-md` over a `border-b border-separator/60`. Don't reinvent — extend it.
+- **Sticky glass header.** `SiteHeader` (in `src/components/`) is the chrome for every route — public and admin alike. `bg-background/70 backdrop-blur-md` over a `border-b border-separator/60`. Don't reinvent or fork — extend it.
 - **Grid for collections.** `grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4` is the catalog grid. Reuse for any card-grid view.
+
+---
+
+## Navigation
+
+`SiteHeader` is the single source of nav chrome. It takes two props:
+
+- `isAdmin` — show admin-only controls (nav links + Logout).
+- `adminArea` — append ` · Admin` to the brand text when the user is inside `/admin/**`.
+
+The header is structurally identical on every page; only those two flags change. Public catalog, admin dashboard, and admin upload all share the same logo, brand link, and theme toggle. Do not create a second header for an admin area or for any future surface.
+
+### Nav items (admin)
+
+Admin nav links live in `src/components/AdminNav.tsx` — a small client component that reads `usePathname()` to mark the active link with `aria-current="page"`. Add new admin sections by appending to the `ITEMS` array, not by handwriting more `<Link>`s in the header.
+
+Visual treatment:
+
+| State    | Classes                                                       |
+| -------- | ------------------------------------------------------------- |
+| Inactive | `text-muted hover:bg-surface-secondary hover:text-foreground` |
+| Active   | `bg-surface-secondary text-foreground`                        |
+
+All nav links share the same shape — `rounded-lg px-3 py-1.5 text-sm font-medium` — so switching between active and inactive never shifts layout. Don't reach for `Button variant="primary"` for nav items; primary is reserved for action CTAs (e.g., submitting a form), not navigation. Actions like Logout sit on the right side of the header, separated from the left-aligned nav cluster.
+
+### Active-state rule
+
+A nav item is "active" when:
+
+- For the section root (`/admin`): `pathname === href` (exact match).
+- For deeper sections: `pathname === href` OR `pathname.startsWith(href + "/")`.
+
+This avoids the dashboard link looking active on every subpage. Mirror this rule when adding new sections.
+
+### Mobile collapse
+
+Below the `sm` breakpoint (640px), the inline nav cluster and the Logout button collapse into a right-side **Drawer** (`src/components/MobileNav.tsx`). Rules:
+
+- The hamburger trigger (`Menu` icon, `isIconOnly` ghost Button) only renders for admin sessions and is hidden at `sm:` and up.
+- The inline `<AdminNav />` and inline `<form action={logoutAction}>` are wrapped in `hidden sm:flex` / `hidden sm:block` so exactly one set is visible at any width.
+- The drawer uses HeroUI's `Drawer` primitive with `placement="right"`, width `w-72 max-w-[80vw]`, and contains the same `ITEMS` list as `AdminNav` plus Logout in the footer. Active-state styling matches the desktop nav so the user's location reads identically in both layouts.
+- The drawer auto-closes on route change (a `useEffect` watching `usePathname()` calls `state.close()`).
+- The `ThemeToggle` stays visible at every viewport — it's not a nav item and doesn't belong in the drawer.
+
+Don't build a second mobile menu somewhere else. New admin sections automatically inherit the mobile behavior by being added to `ADMIN_NAV_ITEMS` in `src/components/admin-nav-items.ts` — both `AdminNav.tsx` and `MobileNav.tsx` read from that list.
 
 ---
 
@@ -138,7 +183,9 @@ There is **no `HeroUIProvider`** in v3 (unlike v2). Components work directly via
 - `src/app/globals.css` — Tailwind + HeroUI imports.
 - `src/app/providers.tsx` — `ThemeProvider` (client).
 - `src/app/layout.tsx` — root layout; mounts `Providers`, applies `bg-background text-foreground`.
-- `src/components/SiteHeader.tsx` — sticky glass header (server component).
+- `src/components/SiteHeader.tsx` — sticky glass header (server component); takes `isAdmin` + `adminArea` props.
+- `src/components/AdminNav.tsx` — admin nav links with active-state styling (client; uses `usePathname`).
+- `src/components/MobileNav.tsx` — hamburger + right-side `Drawer` for admin nav under `sm` (client).
 - `src/components/ThemeToggle.tsx` — light/dark switch (client; uses `next-themes`).
 - `src/components/CardTile.tsx` — single card cell. Reference implementation of the Card + Chip pattern.
 - `src/components/Catalog.tsx` — grid container + empty state.

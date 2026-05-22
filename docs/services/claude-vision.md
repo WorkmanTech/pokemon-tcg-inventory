@@ -14,22 +14,24 @@ Alternatives we considered and rejected: Google Cloud Vision OCR (worse at set s
 
 ## Model and parameters
 
-|              | Value                                                                   |
-| ------------ | ----------------------------------------------------------------------- |
-| Model        | `claude-sonnet-4-6`                                                     |
-| `max_tokens` | `2048`                                                                  |
-| `system`     | The identification prompt below, cache-controlled (`type: "ephemeral"`) |
-| Temperature  | unset (uses default)                                                    |
+|               | Value                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Model         | `claude-sonnet-4-6`                                                                                                         |
+| `max_tokens`  | `2048`                                                                                                                      |
+| `system`      | The identification prompt below, cache-controlled (`type: "ephemeral"`)                                                     |
+| `tools`       | A single `report_identified_cards` tool with `strict: true` and a JSON Schema describing the output shape                   |
+| `tool_choice` | `{ type: "tool", name: "report_identified_cards" }` — forces the model to call our tool exactly once                       |
+| Temperature   | unset (uses default)                                                                                                        |
 
 The system prompt is sent with `cache_control: { type: "ephemeral" }` so the second and subsequent calls hit Anthropic's prompt cache — important because the prompt is static and the photo URLs change.
 
-## Prompt contract
+## Output shape via tool use
 
-The exact prompt is in [`src/lib/claude.ts`](../../src/lib/claude.ts). Summary:
+The response shape is enforced by Anthropic, not by client-side parsing. The model is **forced** to call `report_identified_cards` (`tool_choice` + `strict: true`), and Anthropic validates `tool_use.input` against our JSON Schema server-side before returning. The client just reads `block.input` and casts to `IdentifyResult` — no `JSON.parse`, no fence-stripping, no zod.
 
-**Input.** One image (URL) plus a tiny user-message instruction ("Identify the Pokemon cards in this photo. Respond with JSON only.").
+This replaces the earlier prompt-only approach which asked for free-text JSON and was vulnerable to ` ```json ` fence variations, prose-mixed-with-JSON, and silent shape drift.
 
-**Required output.** A JSON object with a single `cards` array, ordered left-to-right, top-to-bottom from the photo:
+**Schema (full source in [`src/lib/claude.ts`](../../src/lib/claude.ts)):**
 
 ```json
 {
@@ -61,7 +63,7 @@ The TypeScript shape is exported as `IdentifyResult` / `IdentifiedCard` from `cl
 
 ## Response parsing
 
-The client strips ` ```json ` fences (Claude sometimes wraps JSON in fences) and `JSON.parse`s the result. There's no zod / runtime schema validation today — if Claude returns unexpected shape we'd throw at use site. **Worth adding** before the identify flow is wired into production.
+The response is a `tool_use` content block: `message.content.find(b => b.type === "tool_use" && b.name === "report_identified_cards")`. Its `input` field is the validated payload — cast directly to `IdentifyResult`. If the tool block is missing (which shouldn't happen given `tool_choice` is forced) the client throws.
 
 ## Cost shape
 
@@ -80,8 +82,8 @@ Prompt caching saves the bulk of the per-call system prompt cost — make sure t
 
 ## Failure modes
 
-- **Malformed JSON.** Claude wraps output in ` ```json ` fences inconsistently. The client strips them with a regex; if the model returns prose, `JSON.parse` throws. Surface to the admin with the raw response so they can retry.
-- **Identifies a non-Pokemon photo.** Sonnet may hallucinate. Mitigation: the admin reviews + confirms each card before insert. Don't auto-insert.
+- **Tool block missing.** Should be impossible with forced `tool_choice`, but the client throws defensively if `message.content` has no matching `tool_use` block — surfaces as an "identify failed" UX with retry.
+- **Identifies a non-Pokemon photo.** Sonnet may hallucinate plausible cards from non-Pokemon imagery. The tool schema guarantees shape but not factual accuracy. Mitigation: the admin reviews + confirms each card before insert. Don't auto-insert.
 - **Wrong set hint.** Set symbols are small and similar across older sets — `setHint` is a hint, not gospel. The pokemontcg.io resolution step does the actual disambiguation.
 - **Image URL unreachable.** Anthropic fetches the image from the URL we send. If we send a Vercel Blob URL with restricted access, the call fails. Always use public blob URLs (the default `put()` behavior).
 

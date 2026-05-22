@@ -6,9 +6,9 @@ This is the meatiest slice in the roadmap — it's where the app stops being a s
 
 ## Status
 
-**🟡 Not yet planned in detail.** Task files don't exist yet. Your first job is to plan the slice into numbered, single-PR tasks under this directory, then execute them.
+**🟡 Planned, ready to execute.** Decisions captured below; numbered task files describe one PR each. Execute in order; flip ROADMAP row 4 to ✅ after task 04 ships.
 
-**Depends on:** Slice 3 (admin auth shell) — every route added here must live under `/admin/(protected)/...`.
+**Depends on:** Slice 3 (admin auth shell) — every route added here lives under `/admin/(protected)/...`.
 
 ## Before you start
 
@@ -34,47 +34,54 @@ Read in this order:
 - **Don't bypass `auth-actions.ts`.** Reuse the `(protected)` layout from slice 3; don't re-implement an auth check inside the upload action.
 - **Lazy env reads stay lazy.** Don't `throw` on missing envs at module top level.
 
-## Likely shape
-
-Final exact shape is yours to decide during planning — this is the rough sketch.
+## Final shape
 
 ```
 src/app/admin/(protected)/upload/
-├── page.tsx                  # Server Component: capture + form to submit
-├── UploadForm.tsx            # 'use client': camera input + preview + progress
-└── actions.ts                # Server Actions: identify, persist confirmed picks
+├── page.tsx                  # Server Component: forwards ?saved=N to UploadForm
+├── UploadForm.tsx            # 'use client': camera input + resize + upload + identify result
+├── CardPicker.tsx            # 'use client': per-card candidate picker + condition/foil edits
+└── actions.ts                # 'use server': identifyAction + persistAction
 
-src/app/api/admin/identify/    # alternative to actions.ts — Route Handler
-└── route.ts
+src/app/api/admin/blob-upload-token/
+└── route.ts                  # @vercel/blob handleUpload: gated by isAdmin()
 ```
 
-User flow (rough):
+User flow:
 
-1. `/admin/upload` shows a capture input
-2. User picks/snaps a photo → client uploads to Blob (returns a public URL)
+1. `/admin/upload` shows a capture button
+2. User snaps a photo → browser resizes to ≤1600px long edge → uploads direct-to-Blob (server-issued one-shot token)
 3. Server runs `identifyCards(url)` → up to 9 `IdentifiedCard`s
-4. For each identified card: server calls `searchCards({ name, setHint, number })` → up to 10 candidates
-5. Client renders a per-card picker (candidate card art + name + set + number)
-6. User confirms picks (or skips bad ones) and fills in any missing fields the model couldn't guess confidently
-7. Server inserts one `inventory_cards` row per confirmed pick (running `getOrFetchCard(id)` first to upsert the canonical `cards` row)
-8. Redirect to the inventory list (slice 5) — for slice 4, redirect back to `/admin/upload` with a success indicator
+4. For each identified card: server calls `searchCards({ name, setHint, number })` → up to 10 candidates (`Promise.all`)
+5. Client renders a per-card picker (candidate thumbnails + name + set + number + condition / foil overrides + skip)
+6. User confirms picks; auto-selected when `confidence:"high"` + unique name+number match, otherwise manual
+7. Server runs `getOrFetchCard(id)` then inserts one `inventory_cards` row per confirmed pick
+8. Redirect to `/admin/upload?saved=N` with a HeroUI success chip (slice 5 swaps this for a redirect to the inventory list)
 
-## Open questions to resolve when planning
+## Decisions made during planning
 
-These don't have right answers yet — decide before writing tasks, capture the decision in the task file.
+- **Server Action over Route Handler** for identify + persist (caller is our own client component; no non-Next.js consumer). A Route Handler is used only for the `@vercel/blob` upload-token endpoint, where the library's `handleUpload` requires a POST URL.
+- **Expose multi-card photos** in the picker UI — one block per `IdentifiedCard`. Designing for single-card would forfeit `identifyCards`'s main feature.
+- **Condition / foil finalized at the pick step**, pre-filled from the model's guesses. Slice 5's edit screen can still correct mistakes after the fact.
+- **Auto-select when `confidence === "high"` AND exactly one candidate matches name+number.** Otherwise the top candidate is highlighted but unselected. User can always override.
+- **Client-side resize to 1600px long edge** before Blob upload (`<canvas>` + `toBlob`). Big mobile-UX and Anthropic-cost win.
+- **Failure modes split into a dedicated task (04)** so the happy-path PRs stay reviewable. Four modes covered: Blob upload failure, Anthropic throw, empty identify result, per-card "no candidates."
+- **Single inventory** — pull the seed-created `inventories` row at insert time. Multi-inventory is slice 8.
 
-- **Server Action vs Route Handler** for the identify call. Actions are simpler from a Server Component form; the route handler is needed only if a non-Next.js client is going to call it. Default to Server Action unless you find a reason.
-- **Where does condition / foil get finalized?** The model guesses them, but they're not always right. Either (a) the upload-confirm step lets the user override before insert, or (b) insert with the model's guess and let slice 5's edit screen fix it. Pick one — don't build both.
-- **Disambiguating matches.** `searchCards` can return multiple candidates (e.g., same card across reprints). Default: show top 3-5 candidates and let the user click the right one. If the model's `confidence: "high"` and exactly one candidate matches name + number + set, auto-pick — but make sure the user can still override.
-- **Multi-card photos vs one-photo-per-card.** `identifyCards` already returns up to 9 per shot. Decide whether the UI exposes this (one photo → grid of picks) or quietly only uses the first result. Multi is more useful but harder to design.
-- **Image preprocessing.** Compress / resize before Blob upload? Phones produce ~5MB shots. Vercel Blob handles them fine, but smaller images mean cheaper Anthropic vision calls. Probably worth a `canvas`-based resize down to 1600px on the long edge.
-- **Failure modes.** What if `identifyCards` returns `cards: []`? What if Anthropic 5xx's mid-flow? What if Blob upload fails partway? Each one needs a UI state — list them when planning so they don't become surprise bugs.
+## Tasks
+
+| #   | File                                                       | One-line scope                                                                                  |
+| --- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 01  | [`01-blob-upload-shell.md`](01-blob-upload-shell.md)       | `/admin/upload` page + camera input + client-side resize + Blob upload via server-issued token. |
+| 02  | [`02-identify-and-resolve.md`](02-identify-and-resolve.md) | `identifyAction` Server Action: `identifyCards` + per-card `searchCards`. Result rendered as JSON. |
+| 03  | [`03-picker-and-persist.md`](03-picker-and-persist.md)     | `CardPicker` UI + `persistAction`: insert one `inventory_cards` row per confirmed pick.         |
+| 04  | [`04-failure-states.md`](04-failure-states.md)             | Failure / empty / retry UX across upload + identify + picker. Closes the slice.                 |
+
+Tasks are sequential — each builds on the previous PR's files.
 
 ## Next step
 
-Once you've read the above and resolved the open questions, write numbered task files (`01-…md`, `02-…md`, …) following [`plans/README.md`](../README.md) conventions. Each task should be one mergeable PR. Likely 3-5 tasks: Blob client setup, identify-then-search backend, picker UI, persistence, polish.
-
-Then execute them in order, flipping the ROADMAP row to ✅ with merge commits once the slice ships.
+Execute the task files in order. Flip `ROADMAP.md` row 4 to ✅ with the four merge commits once task 04 ships.
 
 ## Out of scope for this slice
 

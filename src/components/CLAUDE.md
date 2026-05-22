@@ -19,5 +19,6 @@ Sync React components consumed by `src/app/` pages. None are client components t
 ## See also
 
 - [`../../DESIGN.md`](../../DESIGN.md) — design system: tokens, components, do/don't
+- [`../../.agents/gotchas/heroui-drawer-composition.md`](../../.agents/gotchas/heroui-drawer-composition.md) — HeroUI Drawer / React Aria overlay nesting + sizing rules (transfers to future Modal/Popover work)
 - `src/app/CLAUDE.md` — the pages that consume these components
 - `src/lib/CLAUDE.md` — server-only data-fetching helpers and pricing utilities

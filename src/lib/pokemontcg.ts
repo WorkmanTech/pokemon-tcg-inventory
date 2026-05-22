@@ -49,10 +49,19 @@ export async function searchCards(search: CardSearch): Promise<PokemonTcgApiCard
   }
   if (search.setHint) {
     const hint = search.setHint.replace(/"/g, '\\"');
-    parts.push(`(set.name:"${hint}*" OR set.id:${hint})`);
+    // set.id values are short single tokens (e.g. `swsh1`); falling back to it
+    // is only valid when the hint has no whitespace, otherwise the unquoted
+    // value breaks the Lucene parser.
+    if (/\s/.test(hint)) {
+      parts.push(`set.name:"${hint}*"`);
+    } else {
+      parts.push(`(set.name:"${hint}*" OR set.id:${hint})`);
+    }
   }
   if (search.number) {
-    parts.push(`number:${search.number}`);
+    // Cards are often printed as "199/197"; the API only stores the left half.
+    const num = search.number.split("/")[0].trim();
+    if (num) parts.push(`number:${num}`);
   }
   if (!parts.length) return [];
 

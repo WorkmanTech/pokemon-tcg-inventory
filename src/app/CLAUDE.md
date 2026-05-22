@@ -27,3 +27,4 @@ Route segments, page components, layouts, and (eventually) route handlers.
 
 - `src/lib/CLAUDE.md` — what's importable and which modules carry `server-only`
 - `src/components/CLAUDE.md` — sync render components consumed by pages here
+- [`../../.agents/gotchas/react-19-transition-view-transition-toast.md`](../../.agents/gotchas/react-19-transition-view-transition-toast.md) — don't queue HeroUI toasts from inside React 19 `startTransition` / `useTransition` — the view-transition wrap throws `InvalidStateError` in dev
