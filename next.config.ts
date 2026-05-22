@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Native module (NAPI-RS) — keep it as a runtime require rather than letting
+  // the bundler try to inline platform-specific .node binaries.
+  serverExternalPackages: ["@node-rs/argon2"],
   images: {
     remotePatterns: [
       // pokemontcg.io catalog imagery

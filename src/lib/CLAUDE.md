@@ -5,7 +5,7 @@ Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
 ## Invariants
 
 - **One Neon client.** Import `sql` (raw Neon HTTP) or `db` (Drizzle wrapper) from `@/lib/db`. Never call `neon(...)` directly in routes, components, or other libs — see `.claude/rules/architecture.md`.
-- **`server-only` is opt-in per module.** Add it only when a module reads a secret (`ADMIN_PASSWORD`, `COOKIE_SECRET`, `ANTHROPIC_API_KEY`) and so absolutely cannot ship to a client bundle. Skip it on libs that scripts and tests need to import — `tsx`-run scripts crash on `server-only`. Decision pattern + current per-file status in `.agents/gotchas/server-only-in-scripts.md`.
+- **`server-only` is opt-in per module.** Add it only when a module reads a secret (`ADMIN_PASSWORD_HASH`, `COOKIE_SECRET`, `ANTHROPIC_API_KEY`) and so absolutely cannot ship to a client bundle. Skip it on libs that scripts and tests need to import — `tsx`-run scripts crash on `server-only`. Decision pattern + current per-file status in `.agents/gotchas/server-only-in-scripts.md`.
 - **Env reads are lazy.** Pull values inside the function that needs them, not at module top-level. Top-level `throw` on a missing env var crashes the Next build before envs are wired in production.
 
 ## Map
@@ -16,7 +16,7 @@ Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
 - `pricing.ts` — pulls a suggested USD price from a card's `tcgplayer` JSONB (highest market price across foil/normal/reverse-holo variants), falls back to Cardmarket trend price in EUR. Pure function, no I/O.
 - `inventory.ts` — query layer for the public catalog. `getPublicCatalog()` aggregates unsold copies by `card_id`.
 - `claude.ts` — Anthropic vision client. `identifyCards(imageUrl)` returns structured JSON for 1-9 cards from a single photo, with ephemeral prompt caching on the system message. `server-only`.
-- `auth.ts` — admin password check + HMAC-signed cookie helpers (`checkPassword`, `login`, `logout`, `isAdmin`). Uses `next/headers` `cookies()` so it's only callable from Server Components / Route Handlers / Server Actions. `server-only`.
+- `auth.ts` — admin password verification (argon2id over `ADMIN_PASSWORD_HASH`) + HMAC-signed cookie helpers (`verifyPassword`, `login`, `logout`, `isAdmin`). Cookie payload is `id.exp.signature` so each login produces a distinct value and expired cookies are rejected server-side. Uses `next/headers` `cookies()` so it's only callable from Server Components / Route Handlers / Server Actions. `server-only`.
 
 ## See also
 
