@@ -10,6 +10,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  sql,
   sum,
   type SQL,
 } from "drizzle-orm";
@@ -27,15 +28,22 @@ import {
 export type CatalogEntry = {
   card: Card;
   available: number;
+  hasFoil: boolean;
+  hasReverseHolo: boolean;
 };
 
 export type CatalogSort = "name" | "price-desc" | "price-asc" | "newest" | "available-desc";
+
+// Pokémon TCG storefronts (TCGplayer, Cardmarket) classify printings as
+// holofoil, reverse-holo, or non-holo. "holofoil" matches inventoryCards.isFoil;
+// "reverse-holo" matches isReverseHolo; "non-holo" is neither.
+export type CatalogVariant = "holofoil" | "reverse-holo" | "non-holo";
 
 export type CatalogFilter = {
   search?: string;
   set?: string;
   rarity?: string;
-  foil?: boolean;
+  variant?: CatalogVariant;
   sort?: CatalogSort;
 };
 
@@ -52,7 +60,10 @@ function buildWhere(filter: CatalogFilter): SQL | undefined {
   }
   if (filter.set) clauses.push(eq(cards.setName, filter.set));
   if (filter.rarity) clauses.push(eq(cards.rarity, filter.rarity));
-  if (filter.foil) clauses.push(eq(inventoryCards.isFoil, true));
+  if (filter.variant === "holofoil") clauses.push(eq(inventoryCards.isFoil, true));
+  else if (filter.variant === "reverse-holo") clauses.push(eq(inventoryCards.isReverseHolo, true));
+  else if (filter.variant === "non-holo")
+    clauses.push(and(eq(inventoryCards.isFoil, false), eq(inventoryCards.isReverseHolo, false))!);
   return clauses.length === 1 ? clauses[0] : and(...clauses);
 }
 
@@ -60,11 +71,17 @@ function buildWhere(filter: CatalogFilter): SQL | undefined {
 // matching the filter. Used for the public catalog; no auth required.
 export async function getPublicCatalog(filter: CatalogFilter = {}): Promise<CatalogEntry[]> {
   const availableCount = count(inventoryCards.id);
+  // bool_or coalesces nullable booleans to false — safe even if a future
+  // schema change makes either column nullable.
+  const hasFoilAgg = sql<boolean>`coalesce(bool_or(${inventoryCards.isFoil}), false)`;
+  const hasReverseAgg = sql<boolean>`coalesce(bool_or(${inventoryCards.isReverseHolo}), false)`;
 
   const baseQuery = db
     .select({
       card: cards,
       available: availableCount,
+      hasFoil: hasFoilAgg,
+      hasReverseHolo: hasReverseAgg,
     })
     .from(inventoryCards)
     .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
@@ -82,7 +99,12 @@ export async function getPublicCatalog(filter: CatalogFilter = {}): Promise<Cata
         : baseQuery.orderBy(asc(cards.name));
 
   const rows = await query;
-  const entries = rows.map((r) => ({ card: r.card, available: Number(r.available) }));
+  const entries = rows.map((r) => ({
+    card: r.card,
+    available: Number(r.available),
+    hasFoil: Boolean(r.hasFoil),
+    hasReverseHolo: Boolean(r.hasReverseHolo),
+  }));
 
   if (sort === "price-desc" || sort === "price-asc") {
     const dir = sort === "price-desc" ? -1 : 1;
@@ -106,6 +128,8 @@ export async function getCardDetail(cardId: string): Promise<CatalogEntry | null
     .select({
       card: cards,
       available: count(inventoryCards.id),
+      hasFoil: sql<boolean>`coalesce(bool_or(${inventoryCards.isFoil}), false)`,
+      hasReverseHolo: sql<boolean>`coalesce(bool_or(${inventoryCards.isReverseHolo}), false)`,
     })
     .from(inventoryCards)
     .innerJoin(cards, eq(inventoryCards.cardId, cards.id))
@@ -113,7 +137,12 @@ export async function getCardDetail(cardId: string): Promise<CatalogEntry | null
     .groupBy(cards.id);
 
   if (!row) return null;
-  return { card: row.card, available: Number(row.available) };
+  return {
+    card: row.card,
+    available: Number(row.available),
+    hasFoil: Boolean(row.hasFoil),
+    hasReverseHolo: Boolean(row.hasReverseHolo),
+  };
 }
 
 export type AdminInventoryRow = { row: InventoryCard; card: Card };

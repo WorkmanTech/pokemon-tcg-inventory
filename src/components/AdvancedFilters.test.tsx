@@ -52,9 +52,12 @@ describe("AdvancedFilters", () => {
     expect(screen.getByRole("combobox", { name: /set/i })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: /rarity/i })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: /sort by/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/foil only/i)).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /variant/i })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Crown Zenith" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Rare Holo V" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Holofoil" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Reverse Holo" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Non-Holo" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /reset/i })).toHaveAttribute("href", "/");
   });
 
@@ -62,13 +65,18 @@ describe("AdvancedFilters", () => {
     render(
       <AdvancedFilters
         options={options}
-        current={{ set: "Crown Zenith", rarity: "Common", sort: "price-desc", foil: true }}
+        current={{
+          set: "Crown Zenith",
+          rarity: "Common",
+          sort: "price-desc",
+          variant: "reverse-holo",
+        }}
       />,
     );
     expect(screen.getByRole("combobox", { name: /set/i })).toHaveValue("Crown Zenith");
     expect(screen.getByRole("combobox", { name: /rarity/i })).toHaveValue("Common");
     expect(screen.getByRole("combobox", { name: /sort by/i })).toHaveValue("price-desc");
-    expect(screen.getByLabelText(/foil only/i)).toBeChecked();
+    expect(screen.getByRole("combobox", { name: /variant/i })).toHaveValue("reverse-holo");
   });
 
   it("pushes the set param to the URL on change", () => {
@@ -80,13 +88,24 @@ describe("AdvancedFilters", () => {
     expect(replaceMock).toHaveBeenCalledWith("/?set=Crown+Zenith");
   });
 
-  it("toggles the foil param on checkbox change", () => {
+  it("pushes the variant param to the URL on change", () => {
     paramsRef.current = "set=Crown+Zenith";
     render(<AdvancedFilters options={options} current={{ set: "Crown Zenith" }} />);
-    fireEvent.click(screen.getByLabelText(/foil only/i));
+    fireEvent.change(screen.getByRole("combobox", { name: /variant/i }), {
+      target: { value: "holofoil" },
+    });
     const url = replaceMock.mock.calls.at(-1)?.[0] as string;
-    expect(url).toContain("foil=1");
+    expect(url).toContain("variant=holofoil");
     expect(url).toContain("set=Crown+Zenith");
+  });
+
+  it("clears the variant param when reset to All printings", () => {
+    paramsRef.current = "variant=holofoil";
+    render(<AdvancedFilters options={options} current={{ variant: "holofoil" }} />);
+    fireEvent.change(screen.getByRole("combobox", { name: /variant/i }), {
+      target: { value: "" },
+    });
+    expect(replaceMock).toHaveBeenCalledWith("/");
   });
 
   it("omits sort from the URL when set to the default", () => {

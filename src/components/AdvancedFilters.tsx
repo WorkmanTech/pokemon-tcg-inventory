@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
-import type { CatalogFilter, CatalogSort } from "@/lib/inventory";
+import type { CatalogFilter, CatalogSort, CatalogVariant } from "@/lib/inventory";
 
 const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
   { value: "name", label: "Name" },
@@ -15,11 +15,17 @@ const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
   { value: "available-desc", label: "Most available" },
 ];
 
+const VARIANT_OPTIONS: { value: CatalogVariant; label: string }[] = [
+  { value: "holofoil", label: "Holofoil" },
+  { value: "reverse-holo", label: "Reverse Holo" },
+  { value: "non-holo", label: "Non-Holo" },
+];
+
 const selectClass =
   "border-border bg-surface text-foreground focus:border-accent focus:ring-accent/40 h-10 w-full rounded-md border px-3 text-sm transition-colors focus:ring-2 focus:outline-none";
 
 function isAdvancedActive(f: CatalogFilter): boolean {
-  return Boolean(f.set || f.rarity || f.foil) || (f.sort !== undefined && f.sort !== "name");
+  return Boolean(f.set || f.rarity || f.variant) || (f.sort !== undefined && f.sort !== "name");
 }
 
 export function AdvancedFilters({
@@ -96,6 +102,23 @@ export function AdvancedFilters({
           </label>
 
           <label className="flex flex-col gap-1.5">
+            <span className="text-muted text-xs font-medium">Variant</span>
+            <select
+              name="variant"
+              value={current.variant ?? ""}
+              onChange={(e) => setParam("variant", e.target.value || undefined)}
+              className={selectClass}
+            >
+              <option value="">All printings</option>
+              {VARIANT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
             <span className="text-muted text-xs font-medium">Sort by</span>
             <select
               name="sort"
@@ -111,17 +134,6 @@ export function AdvancedFilters({
                 </option>
               ))}
             </select>
-          </label>
-
-          <label className="border-border bg-surface flex h-10 items-center gap-2 self-end rounded-md border px-3 text-sm">
-            <input
-              type="checkbox"
-              name="foil"
-              checked={current.foil ?? false}
-              onChange={(e) => setParam("foil", e.target.checked ? "1" : undefined)}
-              className="accent-accent h-4 w-4"
-            />
-            <span className="text-foreground">Foil only</span>
           </label>
         </div>
 

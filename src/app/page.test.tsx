@@ -23,6 +23,8 @@ function fakeEntry(overrides: Partial<CatalogEntry["card"]> = {}): CatalogEntry 
       ...overrides,
     },
     available: 2,
+    hasFoil: false,
+    hasReverseHolo: false,
   };
 }
 

@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CardDetail } from "@/components/CardDetail";
 import type { CatalogEntry } from "@/lib/inventory";
 
-function fakeEntry(overrides: Partial<CatalogEntry["card"]> = {}, available = 2): CatalogEntry {
+function fakeEntry(
+  overrides: Partial<CatalogEntry["card"]> = {},
+  available = 2,
+  variant: { hasFoil?: boolean; hasReverseHolo?: boolean } = {},
+): CatalogEntry {
   return {
     card: {
       id: "swsh1-1",
@@ -23,6 +27,8 @@ function fakeEntry(overrides: Partial<CatalogEntry["card"]> = {}, available = 2)
       ...overrides,
     },
     available,
+    hasFoil: variant.hasFoil ?? false,
+    hasReverseHolo: variant.hasReverseHolo ?? false,
   };
 }
 
