@@ -13,9 +13,7 @@ export type IdentifyResultEntry = {
   candidates: PokemonTcgApiCard[];
 };
 
-export type IdentifyActionResult =
-  | { photoUrl: string; results: IdentifyResultEntry[] }
-  | { error: string };
+export type IdentifyActionResult = { results: IdentifyResultEntry[] } | { error: string };
 
 export async function identifyAction(blobUrl: string): Promise<IdentifyActionResult> {
   if (!(await isAdmin())) {
@@ -28,13 +26,12 @@ export async function identifyAction(blobUrl: string): Promise<IdentifyActionRes
       cards.map(async (guess): Promise<IdentifyResultEntry> => {
         const candidates = await searchCards({
           name: guess.nameGuess,
-          setHint: guess.setHint ?? undefined,
           number: guess.numberGuess ?? undefined,
         });
         return { guess, candidates };
       }),
     );
-    return { photoUrl: blobUrl, results };
+    return { results };
   } catch (err) {
     console.error("identifyAction failed", err);
     const message = err instanceof Error ? err.message : "Identify failed";
@@ -90,9 +87,7 @@ export async function persistAction(picks: ConfirmedPick[]): Promise<PersistActi
   }
 }
 
-export type SearchActionResult =
-  | { candidates: PokemonTcgApiCard[] }
-  | { error: string };
+export type SearchActionResult = { candidates: PokemonTcgApiCard[] } | { error: string };
 
 export async function searchCardsAction(input: {
   name?: string;

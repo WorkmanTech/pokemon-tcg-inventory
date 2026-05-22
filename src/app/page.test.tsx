@@ -34,11 +34,10 @@ describe("Catalog", () => {
     expect(screen.getByText(/no cards available/i)).toBeInTheDocument();
   });
 
-  it("renders a tile per entry with name, set, count, and price", () => {
+  it("renders a tile per entry with name, set, and price", () => {
     render(<Catalog entries={[fakeEntry()]} />);
     expect(screen.getByText("Celebi V")).toBeInTheDocument();
     expect(screen.getByText(/Sword & Shield/)).toBeInTheDocument();
-    expect(screen.getByText(/2 copies/)).toBeInTheDocument();
     expect(screen.getByText("$4.50")).toBeInTheDocument();
   });
 

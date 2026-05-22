@@ -74,16 +74,16 @@ function initialPick(entry: IdentifyResultEntry): PickState {
   };
 }
 
+export type CardPickerEntry = IdentifyResultEntry & { photoUrl: string };
+
 export function CardPicker({
-  photoUrl,
-  results,
+  entries,
   onSaved,
 }: {
-  photoUrl: string;
-  results: IdentifyResultEntry[];
+  entries: CardPickerEntry[];
   onSaved: () => void;
 }) {
-  const [picks, setPicks] = useState<PickState[]>(() => results.map(initialPick));
+  const [picks, setPicks] = useState<PickState[]>(() => entries.map(initialPick));
   const [pending, setPending] = useState(false);
 
   function updatePick(idx: number, change: Partial<PickState>) {
@@ -93,14 +93,18 @@ export function CardPicker({
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const confirmed: ConfirmedPick[] = picks
-      .filter((p) => !p.skip && p.selectedCardId)
-      .map((p) => ({
-        cardId: p.selectedCardId as string,
-        condition: p.condition,
-        isFoil: p.isFoil,
-        isReverseHolo: p.isReverseHolo,
-        photoUrl,
-      }));
+      .map((p, i) =>
+        !p.skip && p.selectedCardId
+          ? {
+              cardId: p.selectedCardId,
+              condition: p.condition,
+              isFoil: p.isFoil,
+              isReverseHolo: p.isReverseHolo,
+              photoUrl: entries[i].photoUrl,
+            }
+          : null,
+      )
+      .filter((c): c is ConfirmedPick => c !== null);
     setPending(true);
     try {
       const result = await persistAction(confirmed);
@@ -121,7 +125,7 @@ export function CardPicker({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      {results.map((entry, idx) => (
+      {entries.map((entry, idx) => (
         <PickRow
           key={idx}
           rowIndex={idx}

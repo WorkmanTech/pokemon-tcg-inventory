@@ -12,7 +12,6 @@ const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
   { value: "price-desc", label: "Price (high → low)" },
   { value: "price-asc", label: "Price (low → high)" },
   { value: "newest", label: "Newest" },
-  { value: "available-desc", label: "Most available" },
 ];
 
 const VARIANT_OPTIONS: { value: CatalogVariant; label: string }[] = [

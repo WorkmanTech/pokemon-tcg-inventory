@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Card, Chip } from "@heroui/react";
+import { Card } from "@heroui/react";
 import { RefreshCw, Sparkles } from "lucide-react";
 
 import { formatPrice, suggestedPrice } from "@/lib/pricing";
 import type { CatalogEntry } from "@/lib/inventory";
 
 export function CardTile({ entry }: { entry: CatalogEntry }) {
-  const { card, available, hasFoil, hasReverseHolo } = entry;
+  const { card, hasFoil, hasReverseHolo } = entry;
   const price = suggestedPrice(card);
 
   return (
@@ -63,9 +63,6 @@ export function CardTile({ entry }: { entry: CatalogEntry }) {
           <span className="text-foreground text-base font-semibold tabular-nums">
             {price ? formatPrice(price) : "—"}
           </span>
-          <Chip color="success" variant="soft" size="sm">
-            {available} {available === 1 ? "copy" : "copies"}
-          </Chip>
         </Card.Footer>
       </Card>
     </Link>

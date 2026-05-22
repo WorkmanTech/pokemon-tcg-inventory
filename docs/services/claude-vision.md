@@ -6,7 +6,7 @@ Client lives in [`src/lib/claude.ts`](../../src/lib/claude.ts).
 
 ## Why Claude vision
 
-- **Multi-card in one shot.** A single photo of 1–9 cards is handled in one API call; no per-card cropping required.
+- **Multi-card in one shot.** A single photo of 1–9 cards is identified in one API call. The same call also returns a normalized bounding box per card, which the upload form uses to crop one image per card client-side before persisting — so each `inventory_cards` row ends up with its own tight photo.
 - **Reads context, not just OCR.** Set symbols, foil patterns, edge-wear (condition hints) — all available to the model without any specialized pipeline.
 - **Structured output.** Sonnet 4.6 is reliable at returning strict JSON when the prompt is explicit about the shape.
 
@@ -43,21 +43,23 @@ This replaces the earlier prompt-only approach which asked for free-text JSON an
       "isFoilGuess": true,
       "isReverseHoloGuess": false,
       "conditionGuess": "NM",
-      "confidence": "high"
+      "confidence": "high",
+      "bbox": { "x": 0.05, "y": 0.02, "width": 0.42, "height": 0.96 }
     }
   ]
 }
 ```
 
-| Field                | Type                                    | Notes                                                                                          |
-| -------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `nameGuess`          | string                                  | Card name as printed (e.g. `Charizard ex`, `Pikachu V`).                                       |
-| `setHint`            | string \| null                          | Set name or symbol the model can read (e.g. `Obsidian Flames`, `swsh1`). Null if unreadable.   |
-| `numberGuess`        | string \| null                          | Collector number as printed (e.g. `199/197` or just `199`). Null if unreadable.                |
-| `isFoilGuess`        | bool                                    | Foil/holo on the artwork.                                                                      |
-| `isReverseHoloGuess` | bool                                    | Only the background is foil.                                                                   |
-| `conditionGuess`     | `"NM" \| "LP" \| "MP" \| "HP" \| "DMG"` | Edge / surface / corner wear assessment.                                                       |
-| `confidence`         | `"high" \| "medium" \| "low"`           | `high` if name + number both clear, `medium` if name sure but number unclear, `low` otherwise. |
+| Field                | Type                                    | Notes                                                                                                                                                                          |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `nameGuess`          | string                                  | Card name as printed (e.g. `Charizard ex`, `Pikachu V`).                                                                                                                       |
+| `setHint`            | string \| null                          | Set name or symbol the model can read (e.g. `Obsidian Flames`, `swsh1`). Null if unreadable.                                                                                   |
+| `numberGuess`        | string \| null                          | Collector number as printed (e.g. `199/197` or just `199`). Null if unreadable.                                                                                                |
+| `isFoilGuess`        | bool                                    | Foil/holo on the artwork.                                                                                                                                                      |
+| `isReverseHoloGuess` | bool                                    | Only the background is foil.                                                                                                                                                   |
+| `conditionGuess`     | `"NM" \| "LP" \| "MP" \| "HP" \| "DMG"` | Edge / surface / corner wear assessment.                                                                                                                                       |
+| `confidence`         | `"high" \| "medium" \| "low"`           | `high` if name + number both clear, `medium` if name sure but number unclear, `low` otherwise.                                                                                 |
+| `bbox`               | `{ x, y, width, height }` (numbers)     | Tight rectangle around the card in normalized (0–1) coords. `(x, y)` is the top-left corner; `width`/`height` are positive. Used to crop one image per card on the client side. |
 
 The TypeScript shape is exported as `IdentifyResult` / `IdentifiedCard` from `claude.ts`.
 

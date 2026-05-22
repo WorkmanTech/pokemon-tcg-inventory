@@ -33,19 +33,13 @@ function fakeEntry(
 }
 
 describe("CardDetail", () => {
-  it("renders name, set, number, rarity, price, and available count", () => {
+  it("renders name, set, number, rarity, and price", () => {
     render(<CardDetail entry={fakeEntry()} />);
     expect(screen.getByRole("heading", { name: "Celebi V" })).toBeInTheDocument();
     expect(screen.getByText(/Sword & Shield/)).toBeInTheDocument();
     expect(screen.getByText(/#1/)).toBeInTheDocument();
     expect(screen.getByText(/Rare Holo V/)).toBeInTheDocument();
     expect(screen.getByText("$4.50")).toBeInTheDocument();
-    expect(screen.getByText(/2 copies available/)).toBeInTheDocument();
-  });
-
-  it("uses the singular copy label when only one is available", () => {
-    render(<CardDetail entry={fakeEntry({}, 1)} />);
-    expect(screen.getByText(/1 copy available/)).toBeInTheDocument();
   });
 
   it("shows em-dash when no price payload is available", () => {

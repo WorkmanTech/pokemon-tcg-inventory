@@ -16,6 +16,8 @@ function getClient(): Anthropic {
   return _client;
 }
 
+export type CardBbox = { x: number; y: number; width: number; height: number };
+
 export type IdentifiedCard = {
   nameGuess: string;
   setHint: string | null;
@@ -24,6 +26,7 @@ export type IdentifiedCard = {
   isReverseHoloGuess: boolean;
   conditionGuess: CardCondition;
   confidence: "high" | "medium" | "low";
+  bbox: CardBbox;
 };
 
 export type IdentifyResult = { cards: IdentifiedCard[] };
@@ -39,7 +42,8 @@ Field guidance:
 - isFoilGuess: true if the card's artwork itself is foil/holo.
 - isReverseHoloGuess: true if only the card's background is foil (not the artwork).
 - conditionGuess: NM, LP, MP, HP, or DMG based on visible edge / surface / corner wear.
-- confidence: "high" if name + number are both clear, "medium" if name is sure but number unclear, "low" otherwise.`;
+- confidence: "high" if name + number are both clear, "medium" if name is sure but number unclear, "low" otherwise.
+- bbox: a tight axis-aligned rectangle around the card in the source image, in normalized coordinates where (0,0) is the top-left of the image and (1,1) is the bottom-right. \`x\` and \`y\` are the top-left corner of the box; \`width\` and \`height\` are positive. Hug the card's outer edges as tightly as you can — do not include the table/background between cards.`;
 
 const IDENTIFY_TOOL: Anthropic.Tool = {
   name: TOOL_NAME,
@@ -63,6 +67,7 @@ const IDENTIFY_TOOL: Anthropic.Tool = {
             "isReverseHoloGuess",
             "conditionGuess",
             "confidence",
+            "bbox",
           ],
           properties: {
             nameGuess: { type: "string" },
@@ -72,6 +77,17 @@ const IDENTIFY_TOOL: Anthropic.Tool = {
             isReverseHoloGuess: { type: "boolean" },
             conditionGuess: { type: "string", enum: ["NM", "LP", "MP", "HP", "DMG"] },
             confidence: { type: "string", enum: ["high", "medium", "low"] },
+            bbox: {
+              type: "object",
+              additionalProperties: false,
+              required: ["x", "y", "width", "height"],
+              properties: {
+                x: { type: "number" },
+                y: { type: "number" },
+                width: { type: "number" },
+                height: { type: "number" },
+              },
+            },
           },
         },
       },

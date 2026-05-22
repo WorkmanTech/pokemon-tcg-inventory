@@ -18,7 +18,7 @@ function formatRelativeTime(then: Date, now: Date = new Date()): string {
 }
 
 export function CardDetail({ entry }: { entry: CatalogEntry }) {
-  const { card, available, hasFoil, hasReverseHolo } = entry;
+  const { card, hasFoil, hasReverseHolo } = entry;
   const price = suggestedPrice(card);
   const tcgUrl = (card.tcgplayer as { url?: string } | null)?.url;
   const cmUrl = (card.cardmarket as { url?: string } | null)?.url;
@@ -93,14 +93,9 @@ export function CardDetail({ entry }: { entry: CatalogEntry }) {
           </header>
 
           <Card variant="secondary" className="flex flex-col gap-2 p-5">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-              <span className="text-foreground text-4xl font-semibold tabular-nums sm:text-5xl">
-                {price ? formatPrice(price) : "—"}
-              </span>
-              <Chip color="success" variant="soft" size="md">
-                {available} {available === 1 ? "copy available" : "copies available"}
-              </Chip>
-            </div>
+            <span className="text-foreground text-4xl font-semibold tabular-nums sm:text-5xl">
+              {price ? formatPrice(price) : "—"}
+            </span>
             {card.pricesUpdatedAt ? (
               <p className="text-muted text-xs">
                 Prices refreshed {formatRelativeTime(card.pricesUpdatedAt)} ago

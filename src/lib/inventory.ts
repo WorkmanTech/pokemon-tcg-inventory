@@ -32,7 +32,7 @@ export type CatalogEntry = {
   hasReverseHolo: boolean;
 };
 
-export type CatalogSort = "name" | "price-desc" | "price-asc" | "newest" | "available-desc";
+export type CatalogSort = "name" | "price-desc" | "price-asc" | "newest";
 
 // Pokémon TCG storefronts (TCGplayer, Cardmarket) classify printings as
 // holofoil, reverse-holo, or non-holo. "holofoil" matches inventoryCards.isFoil;
@@ -94,9 +94,7 @@ export async function getPublicCatalog(filter: CatalogFilter = {}): Promise<Cata
   const query =
     sort === "newest"
       ? baseQuery.orderBy(desc(cards.createdAt))
-      : sort === "available-desc"
-        ? baseQuery.orderBy(desc(availableCount), asc(cards.name))
-        : baseQuery.orderBy(asc(cards.name));
+      : baseQuery.orderBy(asc(cards.name));
 
   const rows = await query;
   const entries = rows.map((r) => ({

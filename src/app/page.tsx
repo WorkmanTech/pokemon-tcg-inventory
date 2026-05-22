@@ -22,7 +22,6 @@ const ALLOWED_SORTS: readonly CatalogSort[] = [
   "price-desc",
   "price-asc",
   "newest",
-  "available-desc",
 ];
 
 const ALLOWED_VARIANTS: readonly CatalogVariant[] = ["holofoil", "reverse-holo", "non-holo"];
