@@ -83,6 +83,7 @@ Setup / tooling pitfalls discovered during scaffolding. Read when you're about t
 - [`npm-audit-overrides`](.agents/gotchas/npm-audit-overrides.md) — why `npm audit fix --force` would downgrade Next/drizzle-kit; use scoped `overrides` instead.
 - [`vercel-blob-private-store`](.agents/gotchas/vercel-blob-private-store.md) — "CORS errors" from `vercel.com/api/blob` usually mean a private store, not a CORS bug.
 - [`vercel-framework-preset`](.agents/gotchas/vercel-framework-preset.md) — "Ready" deployment serving Vercel's edge 404 on every route usually means the Next.js framework preset isn't set; `vercel.json` declares it.
+- [`dotenv-dollar-expansion`](.agents/gotchas/dotenv-dollar-expansion.md) — `$NAME` segments inside `.env` values get interpolated by Next's env loader regardless of quote style; escape as `\$` (argon2 hashes are the main bite).
 
 ---
 

@@ -6,7 +6,7 @@ Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
 
 - **One Neon client.** Import `sql` (raw Neon HTTP) or `db` (Drizzle wrapper) from `@/lib/db`. Never call `neon(...)` directly in routes, components, or other libs — see `.claude/rules/architecture.md`.
 - **`server-only` is opt-in per module.** Add it only when a module reads a secret (`ADMIN_PASSWORD_HASH`, `COOKIE_SECRET`, `ANTHROPIC_API_KEY`) and so absolutely cannot ship to a client bundle. Skip it on libs that scripts and tests need to import — `tsx`-run scripts crash on `server-only`. Decision pattern + current per-file status in `.agents/gotchas/server-only-in-scripts.md`.
-- **Env reads are lazy.** Pull values inside the function that needs them, not at module top-level. Top-level `throw` on a missing env var crashes the Next build before envs are wired in production.
+- **Env reads are lazy.** Pull values inside the function that needs them, not at module top-level. Top-level `throw` on a missing env var crashes the Next build before envs are wired in production. Watch for literal `$` in values: see [`.agents/gotchas/dotenv-dollar-expansion.md`](../../.agents/gotchas/dotenv-dollar-expansion.md).
 
 ## Map
 
