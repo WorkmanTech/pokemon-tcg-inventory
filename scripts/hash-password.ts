@@ -8,12 +8,16 @@ async function main(): Promise<void> {
   }
   const h = await hash(password);
   console.log(h);
-  // Argon2 hashes contain "$" segments that dotenv-expand interpolates inside
-  // double-quoted .env values, silently corrupting the hash. Wrap in single
-  // quotes in .env.local. Vercel's dashboard input box is unaffected.
+  // Argon2 hashes contain "$" segments. Next.js's @next/env (dotenv +
+  // dotenv-expand) interpolates every $NAME inside .env values regardless of
+  // quote style — single quotes do NOT prevent it. The only way to preserve
+  // the value is to escape each "$" as "\$"; dotenv-expand then un-escapes
+  // back to "$" at load time. Vercel's dashboard input is unaffected (no
+  // dotenv on that path).
+  const envEscaped = h.replace(/\$/g, "\\$");
   console.error(
-    "\nWrap in SINGLE quotes when adding to .env.local:\n" +
-      `  ADMIN_PASSWORD_HASH='${h}'`,
+    "\nPaste into .env.local (each $ escaped as \\$):\n" +
+      `  ADMIN_PASSWORD_HASH='${envEscaped}'`,
   );
 }
 
