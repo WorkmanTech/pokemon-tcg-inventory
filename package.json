@@ -18,13 +18,15 @@
     "db:studio": "drizzle-kit studio",
     "db:migrate": "drizzle-kit migrate",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "prototype:crop": "tsx --env-file=.env.local scripts/prototype-crop.ts"
+    "prototype:crop": "tsx --env-file=.env.local scripts/prototype-crop.ts",
+    "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.98.0",
     "@heroui/react": "^3.0.5",
     "@heroui/styles": "^3.0.5",
     "@neondatabase/serverless": "^1.1.0",
+    "@node-rs/argon2": "^2.0.2",
     "@vercel/blob": "^2.4.0",
     "drizzle-orm": "^0.45.2",
     "lucide-react": "^1.16.0",

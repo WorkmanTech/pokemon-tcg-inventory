@@ -1,7 +1,8 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { verify as verifyArgon2 } from "@node-rs/argon2";
 
 const COOKIE_NAME = "pcl_admin";
 const ONE_WEEK_SECONDS = 60 * 60 * 24 * 7;
@@ -15,10 +16,10 @@ function getSecret(): string {
   return s;
 }
 
-function getAdminPassword(): string {
-  const p = process.env.ADMIN_PASSWORD;
-  if (!p) throw new Error("ADMIN_PASSWORD is not set");
-  return p;
+function getAdminPasswordHash(): string {
+  const h = process.env.ADMIN_PASSWORD_HASH;
+  if (!h) throw new Error("ADMIN_PASSWORD_HASH is not set");
+  return h;
 }
 
 function sign(value: string): string {
@@ -31,21 +32,26 @@ function verifySignature(value: string, signature: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function checkPassword(input: string): boolean {
-  const expected = Buffer.from(getAdminPassword());
-  const actual = Buffer.from(input);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+export async function verifyPassword(input: string): Promise<boolean> {
+  try {
+    return await verifyArgon2(getAdminPasswordHash(), input);
+  } catch {
+    return false;
+  }
 }
 
 export async function login(): Promise<void> {
-  // Cookie payload is a fixed token + HMAC. A leaked COOKIE_SECRET would
-  // allow forgery, but the password is still required to ever obtain one.
-  const token = "admin";
-  const signed = `${token}.${sign(token)}`;
+  // Per-session payload: random id + Unix-epoch expiry. Each login produces
+  // a different cookie value so individual sessions can be invalidated by
+  // rotating COOKIE_SECRET and so a leaked cookie expires at `exp`.
+  const id = randomUUID();
+  const exp = Math.floor(Date.now() / 1000) + ONE_WEEK_SECONDS;
+  const payload = `${id}.${exp}`;
+  const signed = `${payload}.${sign(payload)}`;
   const store = await cookies();
   store.set(COOKIE_NAME, signed, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: true,
     sameSite: "lax",
     path: "/",
     maxAge: ONE_WEEK_SECONDS,
@@ -61,7 +67,13 @@ export async function isAdmin(): Promise<boolean> {
   const store = await cookies();
   const cookie = store.get(COOKIE_NAME);
   if (!cookie?.value) return false;
-  const [token, signature] = cookie.value.split(".");
-  if (!token || !signature) return false;
-  return verifySignature(token, signature);
+  const parts = cookie.value.split(".");
+  if (parts.length !== 3) return false;
+  const [id, expStr, signature] = parts;
+  if (!id || !expStr || !signature) return false;
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp <= Math.floor(Date.now() / 1000)) {
+    return false;
+  }
+  return verifySignature(`${id}.${expStr}`, signature);
 }
