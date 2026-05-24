@@ -18,6 +18,9 @@ if [ -z "${DATABASE_URL:-}" ]; then
   exit 1
 fi
 
+# Lockfile-exact dependencies so local checks reflect the deployed tree.
+npm ci
+
 npm run typecheck
 npm run lint
 npm run test:run
@@ -26,5 +29,8 @@ npm run test:run
 # whole deploy so a broken schema can't ship.
 npm run db:migrate
 
-vercel build --prod --token=$VERCEL_TOKEN
-vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+# Deploy without --prebuilt so Vercel builds on its own Linux infra. We have
+# native NAPI modules (@node-rs/argon2) whose platform-specific .node binaries
+# are picked at install time — building locally on macOS bundles the darwin
+# binary which then fails to load on Vercel's linux x64 runtime.
+vercel deploy --prod --token=$VERCEL_TOKEN
