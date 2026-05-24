@@ -17,7 +17,7 @@ Server-side helpers used by `src/app/` and (where safe) by `scripts/`.
 - `inventory.ts` — query layer for the public catalog. `getPublicCatalog()` aggregates unsold copies by `card_id`.
 - `claude.ts` — Anthropic vision client. `identifyCards(imageUrl)` returns structured JSON for 1-9 cards from a single photo, with ephemeral prompt caching on the system message. `server-only`.
 - `auth.ts` — admin password verification (argon2id over `ADMIN_PASSWORD_HASH`) + HMAC-signed cookie helpers (`verifyPassword`, `login`, `logout`, `isAdmin`). Cookie payload is `id.exp.signature` so each login produces a distinct value and expired cookies are rejected server-side. Uses `next/headers` `cookies()` so it's only callable from Server Components / Route Handlers / Server Actions. `server-only`.
-- `rate-limit.ts` — Upstash-backed sliding-window limiter for the Anthropic-invoking endpoint. `checkIdentifyRateLimit(identifier)` returns `{ ok, remaining, resetMs }`. Falls open if `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are unset (with a one-shot console warning). `server-only`.
+- `rate-limit.ts` — Upstash-backed sliding-window limiter for the Anthropic-invoking endpoint. `checkIdentifyRateLimit(identifier)` returns `{ ok, remaining, resetMs }`. Reads the Vercel-injected, prefixed `UPSTASH_REDIS_REST_KV_REST_API_URL`/`..._TOKEN` (falling back to the unprefixed `UPSTASH_REDIS_REST_URL`/`..._TOKEN`); falls open if neither pair is set (with a one-shot console warning). `server-only`.
 
 ## See also
 
