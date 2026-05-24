@@ -84,6 +84,7 @@ Setup / tooling pitfalls discovered during scaffolding. Read when you're about t
 - [`vercel-blob-private-store`](.agents/gotchas/vercel-blob-private-store.md) — "CORS errors" from `vercel.com/api/blob` usually mean a private store, not a CORS bug.
 - [`vercel-framework-preset`](.agents/gotchas/vercel-framework-preset.md) — "Ready" deployment serving Vercel's edge 404 on every route usually means the Next.js framework preset isn't set; `vercel.json` declares it.
 - [`dotenv-dollar-expansion`](.agents/gotchas/dotenv-dollar-expansion.md) — `$NAME` segments inside `.env` values get interpolated by Next's env loader regardless of quote style; escape as `\$` (argon2 hashes are the main bite).
+- [`vercel-deploy-paths`](.agents/gotchas/vercel-deploy-paths.md) — prod deploys go through GitHub Actions only; the laptop-driven `vercel` CLI path has three gates that can't all be satisfied from a non-Linux host.
 
 ---
 
