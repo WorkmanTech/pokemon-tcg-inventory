@@ -162,9 +162,7 @@ export default async function SalesPage({
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
-          Sales
-        </h1>
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">Sales</h1>
         <p className="text-muted text-sm">{totalsLine}.</p>
       </header>
 
@@ -191,9 +189,7 @@ export default async function SalesPage({
       {totals.count === 0 ? (
         <EmptyState className="border-separator bg-surface rounded-xl border p-8 text-center">
           <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
-            <h2 className="text-foreground text-base font-semibold">
-              {EMPTY_COPY[preset]}
-            </h2>
+            <h2 className="text-foreground text-base font-semibold">{EMPTY_COPY[preset]}</h2>
             <p className="text-muted text-sm">
               Mark a copy sold from the inventory list to start tracking revenue.
             </p>

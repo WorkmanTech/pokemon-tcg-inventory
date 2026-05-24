@@ -22,22 +22,8 @@ export function Logo({ className, title }: LogoProps) {
         </clipPath>
       </defs>
       <circle cx="50" cy="50" r="42" fill="#FFFFFF" />
-      <rect
-        x="0"
-        y="0"
-        width="100"
-        height="50"
-        fill="#E13E3E"
-        clipPath="url(#pokeball-interior)"
-      />
-      <rect
-        x="0"
-        y="47"
-        width="100"
-        height="6"
-        fill="#0F0F0F"
-        clipPath="url(#pokeball-interior)"
-      />
+      <rect x="0" y="0" width="100" height="50" fill="#E13E3E" clipPath="url(#pokeball-interior)" />
+      <rect x="0" y="47" width="100" height="6" fill="#0F0F0F" clipPath="url(#pokeball-interior)" />
       <circle cx="50" cy="50" r="45" fill="none" stroke="#0F0F0F" strokeWidth="6" />
       <circle cx="50" cy="50" r="13" fill="#0F0F0F" />
       <circle cx="50" cy="50" r="7" fill="#FFFFFF" />

@@ -17,12 +17,7 @@ import {
 // cache the rendered output across requests.
 export const dynamic = "force-dynamic";
 
-const ALLOWED_SORTS: readonly CatalogSort[] = [
-  "name",
-  "price-desc",
-  "price-asc",
-  "newest",
-];
+const ALLOWED_SORTS: readonly CatalogSort[] = ["name", "price-desc", "price-asc", "newest"];
 
 const ALLOWED_VARIANTS: readonly CatalogVariant[] = ["holofoil", "reverse-holo", "non-holo"];
 
@@ -51,11 +46,7 @@ function isFiltersActive(f: CatalogFilter): boolean {
   );
 }
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
+export default async function Home({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const filter = parseFilter(sp);
 

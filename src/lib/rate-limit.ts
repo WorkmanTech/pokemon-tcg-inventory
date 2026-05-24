@@ -18,12 +18,9 @@ let warned = false;
 // ..._TOKEN). Read the production names first, then fall back to the SDK
 // defaults so a re-provision without a prefix still works. See .env.example.
 function resolveRedisCredentials(): { url: string; token: string } | null {
-  const url =
-    process.env.UPSTASH_REDIS_REST_KV_REST_API_URL ??
-    process.env.UPSTASH_REDIS_REST_URL;
+  const url = process.env.UPSTASH_REDIS_REST_KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
   const token =
-    process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN ??
-    process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null;
   return { url, token };
 }
@@ -51,9 +48,7 @@ function getIdentifyLimiter(): Ratelimit | null {
   return identifyLimiter;
 }
 
-export async function checkIdentifyRateLimit(
-  identifier: string,
-): Promise<RateLimitResult> {
+export async function checkIdentifyRateLimit(identifier: string): Promise<RateLimitResult> {
   const limiter = getIdentifyLimiter();
   if (!limiter) {
     return { ok: true, remaining: Number.POSITIVE_INFINITY, resetMs: 0 };

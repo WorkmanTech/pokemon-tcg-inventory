@@ -70,12 +70,12 @@ User flow:
 
 ## Tasks
 
-| #   | File                                                       | One-line scope                                                                                  |
-| --- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 01  | [`01-blob-upload-shell.md`](01-blob-upload-shell.md)       | `/admin/upload` page + camera input + client-side resize + Blob upload via server-issued token. |
+| #   | File                                                       | One-line scope                                                                                     |
+| --- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 01  | [`01-blob-upload-shell.md`](01-blob-upload-shell.md)       | `/admin/upload` page + camera input + client-side resize + Blob upload via server-issued token.    |
 | 02  | [`02-identify-and-resolve.md`](02-identify-and-resolve.md) | `identifyAction` Server Action: `identifyCards` + per-card `searchCards`. Result rendered as JSON. |
-| 03  | [`03-picker-and-persist.md`](03-picker-and-persist.md)     | `CardPicker` UI + `persistAction`: insert one `inventory_cards` row per confirmed pick.         |
-| 04  | [`04-failure-states.md`](04-failure-states.md)             | Failure / empty / retry UX across upload + identify + picker. Closes the slice.                 |
+| 03  | [`03-picker-and-persist.md`](03-picker-and-persist.md)     | `CardPicker` UI + `persistAction`: insert one `inventory_cards` row per confirmed pick.            |
+| 04  | [`04-failure-states.md`](04-failure-states.md)             | Failure / empty / retry UX across upload + identify + picker. Closes the slice.                    |
 
 Tasks are sequential — each builds on the previous PR's files.
 

@@ -105,9 +105,7 @@ export function CardDetail({ entry }: { entry: CatalogEntry }) {
 
           {tcgUrl || cmUrl ? (
             <div className="flex flex-col gap-2">
-              <p className="text-muted text-xs font-medium tracking-wide uppercase">
-                Compare on
-              </p>
+              <p className="text-muted text-xs font-medium tracking-wide uppercase">Compare on</p>
               <div className="flex flex-wrap gap-2">
                 {tcgUrl ? (
                   <a

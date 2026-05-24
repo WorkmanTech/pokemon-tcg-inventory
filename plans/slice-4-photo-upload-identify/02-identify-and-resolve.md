@@ -19,8 +19,8 @@ After this PR, the upload page snaps → uploads → identifies → renders a JS
 
 ## Files to change
 
-| Path                                              | Change                                                                                                                                                                                                                            |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Path                                              | Change                                                                                                                                                                                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/admin/(protected)/upload/UploadForm.tsx` | After a successful Blob upload, call `identifyAction(url)`. Show a loading state ("Identifying…") while it runs. Render the result as `<pre>{JSON.stringify(result, null, 2)}</pre>` for now (replaced by `<CardPicker>` in task 03). |
 
 ## Acceptance

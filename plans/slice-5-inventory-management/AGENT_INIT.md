@@ -61,11 +61,11 @@ UI rough cut: a table with photo thumbnail, card name, set/number, condition, fo
 
 ## Tasks
 
-| #   | File                                       | One-line scope                                                                                                                                                                                       |
-| --- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-list-view.md`](01-list-view.md)       | `listAllForAdmin()` + `getById()` in `src/lib/inventory.ts`; `/admin/inventory` page with paginated read-only table; "Inventory" admin nav link.                                                     |
-| 02  | [`02-edit-row.md`](02-edit-row.md)         | `update()` in `src/lib/inventory.ts`; `/admin/inventory/[id]/edit` page + `updateInventoryCardAction`. Form covers condition, foil flags, notes, listed price (dollars).                              |
-| 03  | [`03-delete-row.md`](03-delete-row.md)     | `remove()` in `src/lib/inventory.ts`; `deleteInventoryCardAction`; two-step `?confirmDelete=<id>` UI on the list page. Closes the slice; flip ROADMAP row 5 to ✅. |
+| #   | File                                   | One-line scope                                                                                                                                                           |
+| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 01  | [`01-list-view.md`](01-list-view.md)   | `listAllForAdmin()` + `getById()` in `src/lib/inventory.ts`; `/admin/inventory` page with paginated read-only table; "Inventory" admin nav link.                         |
+| 02  | [`02-edit-row.md`](02-edit-row.md)     | `update()` in `src/lib/inventory.ts`; `/admin/inventory/[id]/edit` page + `updateInventoryCardAction`. Form covers condition, foil flags, notes, listed price (dollars). |
+| 03  | [`03-delete-row.md`](03-delete-row.md) | `remove()` in `src/lib/inventory.ts`; `deleteInventoryCardAction`; two-step `?confirmDelete=<id>` UI on the list page. Closes the slice; flip ROADMAP row 5 to ✅.       |
 
 Tasks are sequential — 02 depends on 01's list page + `getById`; 03 depends on 02's `actions.ts` file.
 

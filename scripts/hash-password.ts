@@ -16,8 +16,7 @@ async function main(): Promise<void> {
   // dotenv on that path).
   const envEscaped = h.replace(/\$/g, "\\$");
   console.error(
-    "\nPaste into .env.local (each $ escaped as \\$):\n" +
-      `  ADMIN_PASSWORD_HASH='${envEscaped}'`,
+    "\nPaste into .env.local (each $ escaped as \\$):\n" + `  ADMIN_PASSWORD_HASH='${envEscaped}'`,
   );
 }
 

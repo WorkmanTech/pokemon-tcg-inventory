@@ -33,9 +33,7 @@ export function CandidateGrid({
           <label
             key={cand.id}
             className={`bg-surface-secondary relative flex w-24 cursor-pointer flex-col gap-1 overflow-hidden rounded-lg border p-1 text-left transition-colors ${
-              selected
-                ? "border-accent ring-accent ring-2"
-                : "border-border hover:border-accent"
+              selected ? "border-accent ring-accent ring-2" : "border-border hover:border-accent"
             }`}
           >
             <input

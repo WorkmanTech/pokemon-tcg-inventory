@@ -20,10 +20,7 @@ const CONDITIONS = new Set<CardCondition>(cardCondition.enumValues);
 // integer cents. With required=false an empty trimmed string returns null
 // (clears an override). With required=true an empty string throws so the
 // caller can redirect back to the form with ?error=price.
-function parseDollarsToCents(
-  raw: string,
-  { required }: { required: boolean },
-): number | null {
+function parseDollarsToCents(raw: string, { required }: { required: boolean }): number | null {
   const trimmed = raw.trim();
   if (trimmed === "") {
     if (required) throw new Error("invalid price");

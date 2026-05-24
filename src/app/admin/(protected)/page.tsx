@@ -63,9 +63,7 @@ function StatCard({
   tone: "accent" | "success";
 }) {
   const iconClasses =
-    tone === "success"
-      ? "bg-success-soft text-success"
-      : "bg-accent-soft text-accent";
+    tone === "success" ? "bg-success-soft text-success" : "bg-accent-soft text-accent";
 
   return (
     <Card
@@ -80,9 +78,7 @@ function StatCard({
           <Icon className="h-5 w-5" aria-hidden />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-muted text-xs font-medium tracking-wide uppercase">
-            {label}
-          </span>
+          <span className="text-muted text-xs font-medium tracking-wide uppercase">{label}</span>
           <p className="text-foreground truncate text-2xl leading-tight font-semibold tabular-nums">
             {value}
           </p>
@@ -93,18 +89,14 @@ function StatCard({
       {/* sm+: vertical with label/icon header row, then big number, then sublabel. */}
       <div className="hidden flex-col gap-3 p-5 sm:flex">
         <div className="flex items-start justify-between gap-3">
-          <span className="text-muted text-xs font-medium tracking-wide uppercase">
-            {label}
-          </span>
+          <span className="text-muted text-xs font-medium tracking-wide uppercase">{label}</span>
           <span
             className={`${iconClasses} flex h-9 w-9 shrink-0 items-center justify-center rounded-lg`}
           >
             <Icon className="h-4 w-4" aria-hidden />
           </span>
         </div>
-        <p className="text-foreground text-2xl font-semibold tabular-nums lg:text-3xl">
-          {value}
-        </p>
+        <p className="text-foreground text-2xl font-semibold tabular-nums lg:text-3xl">{value}</p>
         <p className="text-muted text-xs">{sublabel}</p>
       </div>
     </Card>
@@ -125,13 +117,8 @@ function ActionCard({
   variant?: "primary" | "secondary";
 }) {
   const iconClasses =
-    variant === "primary"
-      ? "bg-accent text-accent-foreground"
-      : "bg-accent-soft text-accent";
-  const cardClasses =
-    variant === "primary"
-      ? "border-accent/40 ring-1 ring-accent/10"
-      : "";
+    variant === "primary" ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent";
+  const cardClasses = variant === "primary" ? "border-accent/40 ring-1 ring-accent/10" : "";
 
   return (
     <Link href={href} className="group block focus-visible:outline-none">
@@ -145,15 +132,11 @@ function ActionCard({
           <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="text-foreground text-sm font-semibold sm:text-base">
-            {title}
-          </h3>
-          <p className="text-muted line-clamp-1 text-xs sm:line-clamp-none">
-            {description}
-          </p>
+          <h3 className="text-foreground text-sm font-semibold sm:text-base">{title}</h3>
+          <p className="text-muted line-clamp-1 text-xs sm:line-clamp-none">{description}</p>
         </div>
         <ArrowRight
-          className="text-muted h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-foreground sm:h-5 sm:w-5"
+          className="text-muted group-hover:text-foreground h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-5 sm:w-5"
           aria-hidden
         />
       </Card>
@@ -195,9 +178,7 @@ function UploadItem({ entry }: { entry: AdminInventoryRow }) {
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
-        <span className="text-muted text-xs">
-          {formatRelativeTime(row.createdAt)}
-        </span>
+        <span className="text-muted text-xs">{formatRelativeTime(row.createdAt)}</span>
         {isSold && (
           <span className="bg-surface-secondary text-muted rounded px-1.5 py-0.5 text-[10px] font-medium tracking-wide uppercase">
             Sold
@@ -222,9 +203,7 @@ function SaleItem({ entry }: { entry: AdminInventoryRow }) {
         >
           {card.name}
         </Link>
-        <p className="text-muted truncate text-xs">
-          {formatRelativeTime(row.soldAt)}
-        </p>
+        <p className="text-muted truncate text-xs">{formatRelativeTime(row.soldAt)}</p>
       </div>
       <span className="text-foreground shrink-0 text-sm font-semibold tabular-nums">
         {priceFormatter.format(row.soldPriceCents / 100)}
@@ -234,14 +213,13 @@ function SaleItem({ entry }: { entry: AdminInventoryRow }) {
 }
 
 export default async function AdminDashboardPage() {
-  const [counts, monthTotals, lifetimeTotals, recentUploads, recentSales] =
-    await Promise.all([
-      getInventoryCounts(),
-      getSalesTotals({ preset: "this-month" }),
-      getSalesTotals({ preset: "all" }),
-      listAllForAdmin({ limit: 5, offset: 0 }),
-      getSoldHistory({ preset: "all", limit: 5 }),
-    ]);
+  const [counts, monthTotals, lifetimeTotals, recentUploads, recentSales] = await Promise.all([
+    getInventoryCounts(),
+    getSalesTotals({ preset: "this-month" }),
+    getSalesTotals({ preset: "all" }),
+    listAllForAdmin({ limit: 5, offset: 0 }),
+    getSoldHistory({ preset: "all", limit: 5 }),
+  ]);
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -320,12 +298,8 @@ export default async function AdminDashboardPage() {
         <Card variant="default" className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <h2 className="text-foreground text-base font-semibold">
-                Recent uploads
-              </h2>
-              <p className="text-muted text-xs">
-                Latest additions to your collection.
-              </p>
+              <h2 className="text-foreground text-base font-semibold">Recent uploads</h2>
+              <p className="text-muted text-xs">Latest additions to your collection.</p>
             </div>
             <Link
               href="/admin/inventory"
@@ -350,12 +324,8 @@ export default async function AdminDashboardPage() {
         <Card variant="default" className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <h2 className="text-foreground text-base font-semibold">
-                Recent sales
-              </h2>
-              <p className="text-muted text-xs">
-                Most recent copies marked sold.
-              </p>
+              <h2 className="text-foreground text-base font-semibold">Recent sales</h2>
+              <p className="text-muted text-xs">Most recent copies marked sold.</p>
             </div>
             <Link
               href="/admin/sales?period=all"

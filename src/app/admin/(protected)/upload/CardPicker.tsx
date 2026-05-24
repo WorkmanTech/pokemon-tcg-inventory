@@ -5,11 +5,7 @@ import { useState } from "react";
 
 import type { CardCondition } from "@/lib/schema";
 
-import {
-  CandidateGrid,
-  MAX_CANDIDATES_SHOWN,
-  VariantControls,
-} from "../CardPickerParts";
+import { CandidateGrid, MAX_CANDIDATES_SHOWN, VariantControls } from "../CardPickerParts";
 import {
   persistAction,
   searchCardsAction,
@@ -17,10 +13,7 @@ import {
   type IdentifyResultEntry,
 } from "./actions";
 
-const CONFIDENCE_COLOR: Record<
-  "high" | "medium" | "low",
-  "success" | "warning" | "danger"
-> = {
+const CONFIDENCE_COLOR: Record<"high" | "medium" | "low", "success" | "warning" | "danger"> = {
   high: "success",
   medium: "warning",
   low: "danger",
@@ -113,9 +106,7 @@ export function CardPicker({
         Toast.toast.danger(`Save failed: ${result.error}`);
         return;
       }
-      Toast.toast.success(
-        `Saved ${result.saved} ${result.saved === 1 ? "card" : "cards"}`,
-      );
+      Toast.toast.success(`Saved ${result.saved} ${result.saved === 1 ? "card" : "cards"}`);
       onSaved();
     } finally {
       setPending(false);
@@ -136,11 +127,7 @@ export function CardPicker({
         />
       ))}
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="submit"
-          variant="primary"
-          isDisabled={pending || confirmableCount === 0}
-        >
+        <Button type="submit" variant="primary" isDisabled={pending || confirmableCount === 0}>
           {pending
             ? "Saving…"
             : `Save ${confirmableCount} ${confirmableCount === 1 ? "card" : "cards"}`}
@@ -179,8 +166,8 @@ function PickRow({
 
       {noCandidates ? (
         <p className="text-danger text-sm">
-          Couldn&apos;t match &ldquo;{guess.nameGuess}&rdquo; in the catalog — search
-          manually below or skip this card.
+          Couldn&apos;t match &ldquo;{guess.nameGuess}&rdquo; in the catalog — search manually below
+          or skip this card.
         </p>
       ) : (
         <>

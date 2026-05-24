@@ -7,10 +7,7 @@ import type { CardCondition } from "@/lib/schema";
 
 import { deleteInventoryCardAction, unmarkSoldAction } from "./actions";
 
-const conditionColor: Record<
-  CardCondition,
-  "success" | "warning" | "danger"
-> = {
+const conditionColor: Record<CardCondition, "success" | "warning" | "danger"> = {
   NM: "success",
   LP: "success",
   MP: "warning",
@@ -108,10 +105,7 @@ export function InventoryRow({
           >
             <input type="hidden" name="id" value={row.id} />
             <input type="hidden" name="page" value={basePage} />
-            <Link
-              href={cancelHref}
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
+            <Link href={cancelHref} className={buttonVariants({ variant: "ghost", size: "sm" })}>
               Cancel
             </Link>
             <Button
@@ -125,10 +119,7 @@ export function InventoryRow({
           </form>
         ) : isSold ? (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <Link
-              href={editHref}
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
+            <Link href={editHref} className={buttonVariants({ variant: "secondary", size: "sm" })}>
               Edit
             </Link>
             <form action={unmarkSoldAction}>
@@ -145,16 +136,10 @@ export function InventoryRow({
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <Link
-              href={editHref}
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
+            <Link href={editHref} className={buttonVariants({ variant: "secondary", size: "sm" })}>
               Edit
             </Link>
-            <Link
-              href={sellHref}
-              className={buttonVariants({ variant: "primary", size: "sm" })}
-            >
+            <Link href={sellHref} className={buttonVariants({ variant: "primary", size: "sm" })}>
               Sell
             </Link>
             <Link

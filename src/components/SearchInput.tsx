@@ -6,13 +6,7 @@ import { Search } from "lucide-react";
 
 const DEBOUNCE_MS = 250;
 
-export function SearchInput({
-  defaultValue = "",
-  id,
-}: {
-  defaultValue?: string;
-  id?: string;
-}) {
+export function SearchInput({ defaultValue = "", id }: { defaultValue?: string; id?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

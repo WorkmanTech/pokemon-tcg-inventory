@@ -148,8 +148,7 @@ export function AddCardForm() {
   }
 
   const isSearching = search.status === "searching";
-  const candidates =
-    search.status === "candidates" ? search.candidates : null;
+  const candidates = search.status === "candidates" ? search.candidates : null;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -194,18 +193,14 @@ export function AddCardForm() {
             <Search className="h-4 w-4" aria-hidden />
             {isSearching ? "Searching…" : "Search catalog"}
           </Button>
-          {search.status === "error" && (
-            <p className="text-danger text-sm">{search.message}</p>
-          )}
+          {search.status === "error" && <p className="text-danger text-sm">{search.message}</p>}
         </div>
       </Card>
 
       {candidates && (
         <Card variant="default" className="flex flex-col gap-4 p-4 sm:p-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-foreground text-base font-semibold">
-              Choose the matching card
-            </h2>
+            <h2 className="text-foreground text-base font-semibold">Choose the matching card</h2>
             <p className="text-muted text-xs">
               Showing {Math.min(candidates.length, 5)} of {candidates.length}{" "}
               {candidates.length === 1 ? "result" : "results"} — most-recent set first.
@@ -225,8 +220,7 @@ export function AddCardForm() {
             onChange={(change) => {
               if (change.condition !== undefined) setCondition(change.condition);
               if (change.isFoil !== undefined) setIsFoil(change.isFoil);
-              if (change.isReverseHolo !== undefined)
-                setIsReverseHolo(change.isReverseHolo);
+              if (change.isReverseHolo !== undefined) setIsReverseHolo(change.isReverseHolo);
             }}
           />
           <PhotoUpload
@@ -239,19 +233,13 @@ export function AddCardForm() {
       )}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          onPress={() => router.push("/admin/inventory")}
-        >
+        <Button type="button" variant="ghost" onPress={() => router.push("/admin/inventory")}>
           Cancel
         </Button>
         <Button
           type="submit"
           variant="primary"
-          isDisabled={
-            saving || !selectedCardId || photo.status === "processing"
-          }
+          isDisabled={saving || !selectedCardId || photo.status === "processing"}
         >
           {saving ? "Saving…" : "Add to inventory"}
         </Button>
@@ -260,13 +248,7 @@ export function AddCardForm() {
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-foreground text-sm font-medium">{label}</span>
@@ -292,9 +274,7 @@ function PhotoUpload({
         <span className="text-foreground text-sm font-medium">
           Photo <span className="text-muted font-normal">(optional)</span>
         </span>
-        <span className="text-muted text-xs">
-          Skip to use the official card art.
-        </span>
+        <span className="text-muted text-xs">Skip to use the official card art.</span>
       </div>
 
       {photo.status === "ready" ? (
@@ -308,9 +288,7 @@ function PhotoUpload({
               className="object-contain"
             />
           </div>
-          <div className="text-muted min-w-0 flex-1 truncate text-xs">
-            Photo uploaded.
-          </div>
+          <div className="text-muted min-w-0 flex-1 truncate text-xs">Photo uploaded.</div>
           <Button
             type="button"
             variant="ghost"
@@ -324,9 +302,7 @@ function PhotoUpload({
       ) : (
         <label
           className={`bg-surface border-border text-foreground hover:bg-surface-secondary focus-within:ring-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-offset-2 sm:w-auto ${
-            disabled || photo.status === "processing"
-              ? "pointer-events-none opacity-60"
-              : ""
+            disabled || photo.status === "processing" ? "pointer-events-none opacity-60" : ""
           }`}
         >
           <ImageIcon className="h-4 w-4" aria-hidden />
@@ -341,9 +317,7 @@ function PhotoUpload({
         </label>
       )}
 
-      {photo.status === "error" && (
-        <p className="text-danger text-xs">{photo.message}</p>
-      )}
+      {photo.status === "error" && <p className="text-danger text-xs">{photo.message}</p>}
     </div>
   );
 }

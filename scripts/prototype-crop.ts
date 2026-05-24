@@ -231,7 +231,9 @@ async function main() {
       `  ${i + 1}. ${c.nameGuess} (${c.setHint ?? "?"} #${c.numberGuess ?? "?"}, ${c.confidence})  bbox=${JSON.stringify(c.bbox)}`,
     );
   }
-  console.log(`\nUsage: input=${message.usage.input_tokens}, output=${message.usage.output_tokens}`);
+  console.log(
+    `\nUsage: input=${message.usage.input_tokens}, output=${message.usage.output_tokens}`,
+  );
 
   const dataUrl = `data:${mediaType};base64,${base64}`;
   const out = "/tmp/prototype-crop.html";
