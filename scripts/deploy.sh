@@ -1,30 +1,47 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Trigger the production deploy workflow on origin/main.
+#
+# Why this is a wrapper instead of `vercel deploy` directly:
+#   - Native NAPI deps (@node-rs/argon2 etc.) need Linux binaries at runtime;
+#     building locally on macOS bundles darwin binaries that fail to load on
+#     Vercel's Linux runtime. The workflow runs on ubuntu-latest.
+#   - Vercel's git-author check blocks `vercel deploy --prod` from local
+#     hosts when the commit author email doesn't match a verified Vercel
+#     team member. The workflow uses team-scoped secrets so the check
+#     resolves to the bot, not the operator.
+#
+# Alternative: `gh release create vX.Y.Z` — same workflow, but
+# release-triggered, leaves a tag + GitHub release for audit.
+
 cd "$(dirname "$0")/.."
 
-if [ -z "${VERCEL_TOKEN:-}" ]; then
-  echo "Error: VERCEL_TOKEN must be set" >&2
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" != "main" ]; then
+  echo "Error: deploys ship from main, not '$branch'." >&2
   exit 1
 fi
 
-# Prod DB URL must be supplied explicitly. Your local .env.local points at the
-# dev branch; we don't want to silently migrate dev when deploying to prod.
-# Grab the connection string from the Neon dashboard, then run:
-#   DATABASE_URL='postgresql://...' ./scripts/deploy.sh
-if [ -z "${DATABASE_URL:-}" ]; then
-  echo "Error: DATABASE_URL must be set to the prod Neon URL." >&2
-  echo "       Get it from the Neon dashboard. Inline values override .env.local." >&2
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Error: working tree must be clean before deploy." >&2
   exit 1
 fi
 
-npm run typecheck
-npm run lint
-npm run test:run
+git fetch origin main --quiet
+local_sha=$(git rev-parse HEAD)
+remote_sha=$(git rev-parse origin/main)
+if [ "$local_sha" != "$remote_sha" ]; then
+  echo "Error: local main ($local_sha) does not match origin/main ($remote_sha)." >&2
+  echo "       Pull or push before deploying." >&2
+  exit 1
+fi
 
-# Migrate prod before the build/deploy artifact. A failed migration aborts the
-# whole deploy so a broken schema can't ship.
-npm run db:migrate
+echo "Triggering deploy workflow on main @ $local_sha..."
+gh workflow run deploy.yml --ref main
 
-vercel build --prod --token=$VERCEL_TOKEN
-vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+echo
+echo "Workflow triggered. Watch progress:"
+echo "  gh run watch"
+echo "Or open in the browser:"
+echo "  gh run list --workflow=deploy.yml --limit 1"
