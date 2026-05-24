@@ -64,12 +64,12 @@ Single Neon Postgres instance backs every environment. All worktrees currently s
 
 ## Deployment
 
-Hosted on Vercel. **Manual deploys only** — GitHub auto-deploy is intentionally off, so a stray push can't ship. Environment variables come from the Vercel project settings; `.env.example` is the contract.
+Hosted on Vercel. Production deploys run via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on `ubuntu-latest`. Vercel's own GitHub auto-deploy is intentionally off; deploys are gated on CI success. Environment variables come from the Vercel project settings; `.env.example` is the contract.
 
-Production deploys run via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on `ubuntu-latest`. Two entry points:
+**How deploys fire:**
 
-- **GitHub UI** → repo → **Actions** → "Deploy to Vercel (Production)" → **Run workflow** → ref `main` → **Run workflow**.
-- **GitHub CLI** (alternate): `gh workflow run deploy.yml --ref main` then `gh run watch`.
+- **Primary — auto on merge to `main`.** Every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml). When CI passes, `deploy.yml` triggers via `workflow_run` and ships. A failing CI run blocks the deploy.
+- **Manual** (escape hatch): GitHub UI → Actions → "Deploy to Vercel (Production)" → Run workflow → ref `main`. Or `gh workflow run deploy.yml --ref main`.
 - **Release-triggered** (audit-trail variant): `gh release create vX.Y.Z` — same workflow, fires on `release: published`.
 
-The workflow does migrations, build, and the Vercel deploy on Linux, so native NAPI deps (`@node-rs/argon2`) load correctly. The previous `scripts/deploy.sh` is removed — there is no local-laptop deploy path; all deploys go through GitHub.
+The workflow does migrations, build, and the Vercel deploy on Linux, so native NAPI deps (`@node-rs/argon2`) load correctly. The previous `scripts/deploy.sh` is removed — there is no local-laptop deploy path; all deploys go through GitHub. See [`.agents/gotchas/vercel-deploy-paths.md`](.agents/gotchas/vercel-deploy-paths.md) for why.

@@ -1,6 +1,15 @@
 name: Deploy to Vercel (Production)
 
+# Triggers:
+#  - workflow_run: the primary path. Fires when CI completes on main; the
+#    job-level `if` below filters to only successful CI runs.
+#  - release: maintained for tag-driven audited deploys (`gh release create`).
+#  - workflow_dispatch: manual break-glass / re-run from the Actions UI.
 on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
@@ -22,12 +31,24 @@ env:
 
 jobs:
   deploy:
+    # Only proceed when:
+    #  - the event is NOT workflow_run (release / dispatch always proceed), OR
+    #  - the event IS workflow_run AND the prior CI run succeeded.
+    # Without this guard, a failed CI run would still trigger deploy.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       # Third-party actions pinned to full commit SHAs. Tags are mutable; SHAs
       # are not. Dependabot's `github-actions` ecosystem auto-bumps these.
       # https://docs.github.com/en/actions/reference/security/secure-use#use-specific-commit-shas
+      #
+      # When triggered by workflow_run, the default checkout would pick up the
+      # current tip of main — which may have moved past the SHA CI verified if
+      # multiple PRs land in quick succession. Pin to the exact commit CI ran
+      # against so deploy is byte-identical to what CI green-lit.
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:

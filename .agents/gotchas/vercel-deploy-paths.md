@@ -76,8 +76,8 @@ If step 3 succeeds locally but CI fails, the secrets in GitHub don't match what 
 
 ## How prod deploys actually run
 
-- **GitHub UI**: Actions → "Deploy to Vercel (Production)" → Run workflow → ref `main`.
-- **GitHub CLI**: `gh workflow run deploy.yml --ref main` then `gh run watch`.
+- **Primary — auto on merge to `main`**: every push to `main` runs `.github/workflows/ci.yml` (typecheck, format:check, lint, test, audit). `deploy.yml` is wired via `workflow_run` to fire when CI completes on main; a job-level `if` filters to successful runs only. The deploy checks out `github.event.workflow_run.head_sha` so it ships byte-identical to what CI green-lit, even if main has moved on.
+- **Manual** (escape hatch): GitHub UI → Actions → "Deploy to Vercel (Production)" → Run workflow → ref `main`. Or `gh workflow run deploy.yml --ref main`.
 - **Release-triggered** (audit trail): `gh release create vX.Y.Z`.
 
 The workflow does `vercel build` + `vercel deploy --prebuilt` (gate 2 fine: team-scoped secret) on `ubuntu-latest` (gate 1 fine: linux binary installed).
