@@ -41,7 +41,6 @@ npm run dev                  # http://localhost:3000
 | `npm run db:migrate` | Apply pending migrations                 |
 | `npm run db:studio`  | Drizzle Studio                           |
 | `npm run seed`       | Seed sample inventory                    |
-| `./scripts/deploy.sh`| Preflight checks + `vercel --prod`       |
 
 ## Project layout
 
@@ -67,10 +66,10 @@ Single Neon Postgres instance backs every environment. All worktrees currently s
 
 Hosted on Vercel. **Manual deploys only** — GitHub auto-deploy is intentionally off, so a stray push can't ship. Environment variables come from the Vercel project settings; `.env.example` is the contract.
 
-To ship a production build:
+Production deploys run via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on `ubuntu-latest`. Two entry points:
 
-```bash
-./scripts/deploy.sh
-```
+- **GitHub UI** → repo → **Actions** → "Deploy to Vercel (Production)" → **Run workflow** → ref `main` → **Run workflow**.
+- **GitHub CLI** (alternate): `gh workflow run deploy.yml --ref main` then `gh run watch`.
+- **Release-triggered** (audit-trail variant): `gh release create vX.Y.Z` — same workflow, fires on `release: published`.
 
-The script runs `typecheck` → `lint` → `test:run` → `build` → `vercel --prod`. The Vercel CLI must be installed and linked (`vercel link`) — see [`scripts/deploy.sh`](scripts/deploy.sh).
+The workflow does migrations, build, and the Vercel deploy on Linux, so native NAPI deps (`@node-rs/argon2`) load correctly. The previous `scripts/deploy.sh` is removed — there is no local-laptop deploy path; all deploys go through GitHub.

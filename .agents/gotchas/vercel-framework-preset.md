@@ -50,5 +50,4 @@ If `vercel.json` is missing or someone deletes the `framework` field, also set P
 ## Key references
 
 - `vercel.json` → `framework` field — the load-bearing config
-- `scripts/deploy.sh` — local deploy via `vercel --prod` (source upload, Vercel builds remotely; relies on `vercel.json` for preset)
-- `.github/workflows/deploy.yml` — CI deploy via `vercel build --prod` + `vercel deploy --prebuilt --prod`; same dependency on `vercel.json`
+- `.github/workflows/deploy.yml` — the only deploy path; runs `vercel build --prod` + `vercel deploy --prebuilt --prod` on ubuntu-latest; same dependency on `vercel.json`. Triggered via GitHub UI / `gh workflow run` / `gh release create`.
