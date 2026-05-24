@@ -41,7 +41,6 @@ npm run dev                  # http://localhost:3000
 | `npm run db:migrate` | Apply pending migrations                 |
 | `npm run db:studio`  | Drizzle Studio                           |
 | `npm run seed`       | Seed sample inventory                    |
-| `./scripts/deploy.sh`| Trigger the prod deploy workflow on main |
 
 ## Project layout
 
@@ -69,9 +68,8 @@ Hosted on Vercel. **Manual deploys only** — GitHub auto-deploy is intentionall
 
 Production deploys run via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on `ubuntu-latest`. Two entry points:
 
-```bash
-./scripts/deploy.sh           # trigger workflow_dispatch on origin/main
-gh release create vX.Y.Z      # release-triggered; tags + audit trail
-```
+- **GitHub UI** → repo → **Actions** → "Deploy to Vercel (Production)" → **Run workflow** → ref `main` → **Run workflow**.
+- **GitHub CLI** (alternate): `gh workflow run deploy.yml --ref main` then `gh run watch`.
+- **Release-triggered** (audit-trail variant): `gh release create vX.Y.Z` — same workflow, fires on `release: published`.
 
-The script validates the local tree is clean and in sync with `origin/main`, then calls `gh workflow run deploy.yml`. Requires the GitHub CLI (`gh`) authenticated for this repo. The workflow itself does migrations, build, and the Vercel deploy — on Linux, so native NAPI deps (`@node-rs/argon2`) load correctly.
+The workflow does migrations, build, and the Vercel deploy on Linux, so native NAPI deps (`@node-rs/argon2`) load correctly. The previous `scripts/deploy.sh` is removed — there is no local-laptop deploy path; all deploys go through GitHub.
