@@ -5,6 +5,12 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     tsconfigPaths: true,
+    alias: {
+      // jsdom defaults to the browser export condition, which makes
+      // `server-only` throw on import. Tests run server-side, so map it to
+      // a noop — mirrors how Next bundles server-only code.
+      "server-only": new URL("./vitest.server-only-shim.ts", import.meta.url).pathname,
+    },
   },
   test: {
     environment: "jsdom",

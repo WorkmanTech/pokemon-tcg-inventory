@@ -1,13 +1,18 @@
 ---
 topic: server-only-in-scripts
-last_verified: 2026-05-21
+last_verified: 2026-05-23
 source: observation while building scripts/seed.ts
 related:
   - .claude/rules/architecture.md
   - .agents/gotchas/drizzle-kit-cli.md
+  - .agents/gotchas/server-only-in-tests.md
 ---
 
 # `server-only` breaks tsx / Node scripts
+
+> Sibling gotcha: vitest under jsdom hits the same root cause but with a
+> different fix (alias to a noop, not drop the marker). See
+> [`server-only-in-tests`](./server-only-in-tests.md).
 
 The `server-only` package is the React Server Components marker used to prevent a module from being bundled to the client. Two non-obvious facts.
 
