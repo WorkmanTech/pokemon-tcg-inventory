@@ -4,9 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CardTile } from "@/components/CardTile";
 import type { CatalogEntry } from "@/lib/inventory";
 
-function fakeEntry(
-  variant: { hasFoil?: boolean; hasReverseHolo?: boolean } = {},
-): CatalogEntry {
+function fakeEntry(variant: { hasFoil?: boolean; hasReverseHolo?: boolean } = {}): CatalogEntry {
   return {
     card: {
       id: "swsh1-1",

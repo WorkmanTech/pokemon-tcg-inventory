@@ -1,11 +1,4 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Chip,
-  TextArea,
-  buttonVariants,
-} from "@heroui/react";
+import { Alert, Button, Card, Chip, TextArea, buttonVariants } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -119,9 +112,7 @@ export default async function EditInventoryCardPage({
                 </option>
               ))}
             </select>
-            <span className="text-muted text-xs">
-              Near Mint → Damaged, per TCGPlayer.
-            </span>
+            <span className="text-muted text-xs">Near Mint → Damaged, per TCGPlayer.</span>
           </label>
 
           <fieldset className="flex flex-col gap-3">
@@ -169,9 +160,7 @@ export default async function EditInventoryCardPage({
                 className="bg-surface border-border text-foreground focus:ring-accent w-full rounded-md border py-2 pr-3 pl-7 text-sm tabular-nums focus:ring-2 focus:outline-none"
               />
             </div>
-            <span className="text-muted text-xs">
-              {suggestedLabel}. Leave blank to use it.
-            </span>
+            <span className="text-muted text-xs">{suggestedLabel}. Leave blank to use it.</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
@@ -206,9 +195,7 @@ export default async function EditInventoryCardPage({
             <p className="text-muted text-sm">
               Sold for{" "}
               <span className="text-foreground font-medium tabular-nums">
-                {row.soldPriceCents != null
-                  ? priceFormatter.format(row.soldPriceCents / 100)
-                  : "—"}
+                {row.soldPriceCents != null ? priceFormatter.format(row.soldPriceCents / 100) : "—"}
               </span>{" "}
               on{" "}
               <span className="text-foreground font-medium">
@@ -222,11 +209,7 @@ export default async function EditInventoryCardPage({
           </div>
           <form action={unmarkSoldAction} className="flex justify-end">
             <input type="hidden" name="id" value={row.id} />
-            <Button
-              type="submit"
-              variant="ghost"
-              className="text-danger hover:bg-danger-soft"
-            >
+            <Button type="submit" variant="ghost" className="text-danger hover:bg-danger-soft">
               Unmark sold
             </Button>
           </form>
@@ -236,8 +219,7 @@ export default async function EditInventoryCardPage({
           <div className="flex flex-col gap-1">
             <h2 className="text-foreground text-base font-semibold">Sale</h2>
             <p className="text-muted text-sm">
-              This copy is available. Recording a sale will remove it from the
-              public catalog.
+              This copy is available. Recording a sale will remove it from the public catalog.
             </p>
           </div>
           <div className="flex justify-end">

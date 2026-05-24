@@ -269,12 +269,8 @@
           "name": "inventory_cards_inventory_id_inventories_id_fk",
           "tableFrom": "inventory_cards",
           "tableTo": "inventories",
-          "columnsFrom": [
-            "inventory_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["inventory_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -282,12 +278,8 @@
           "name": "inventory_cards_card_id_cards_id_fk",
           "tableFrom": "inventory_cards",
           "tableTo": "cards",
-          "columnsFrom": [
-            "card_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["card_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -303,13 +295,7 @@
     "public.card_condition": {
       "name": "card_condition",
       "schema": "public",
-      "values": [
-        "NM",
-        "LP",
-        "MP",
-        "HP",
-        "DMG"
-      ]
+      "values": ["NM", "LP", "MP", "HP", "DMG"]
     }
   },
   "schemas": {},

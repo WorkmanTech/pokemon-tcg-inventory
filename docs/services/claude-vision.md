@@ -14,14 +14,14 @@ Alternatives we considered and rejected: Google Cloud Vision OCR (worse at set s
 
 ## Model and parameters
 
-|               | Value                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Model         | `claude-sonnet-4-6`                                                                                                         |
-| `max_tokens`  | `2048`                                                                                                                      |
-| `system`      | The identification prompt below, cache-controlled (`type: "ephemeral"`)                                                     |
-| `tools`       | A single `report_identified_cards` tool with `strict: true` and a JSON Schema describing the output shape                   |
-| `tool_choice` | `{ type: "tool", name: "report_identified_cards" }` — forces the model to call our tool exactly once                       |
-| Temperature   | unset (uses default)                                                                                                        |
+|               | Value                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| Model         | `claude-sonnet-4-6`                                                                                       |
+| `max_tokens`  | `2048`                                                                                                    |
+| `system`      | The identification prompt below, cache-controlled (`type: "ephemeral"`)                                   |
+| `tools`       | A single `report_identified_cards` tool with `strict: true` and a JSON Schema describing the output shape |
+| `tool_choice` | `{ type: "tool", name: "report_identified_cards" }` — forces the model to call our tool exactly once      |
+| Temperature   | unset (uses default)                                                                                      |
 
 The system prompt is sent with `cache_control: { type: "ephemeral" }` so the second and subsequent calls hit Anthropic's prompt cache — important because the prompt is static and the photo URLs change.
 
@@ -50,15 +50,15 @@ This replaces the earlier prompt-only approach which asked for free-text JSON an
 }
 ```
 
-| Field                | Type                                    | Notes                                                                                                                                                                          |
-| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `nameGuess`          | string                                  | Card name as printed (e.g. `Charizard ex`, `Pikachu V`).                                                                                                                       |
-| `setHint`            | string \| null                          | Set name or symbol the model can read (e.g. `Obsidian Flames`, `swsh1`). Null if unreadable.                                                                                   |
-| `numberGuess`        | string \| null                          | Collector number as printed (e.g. `199/197` or just `199`). Null if unreadable.                                                                                                |
-| `isFoilGuess`        | bool                                    | Foil/holo on the artwork.                                                                                                                                                      |
-| `isReverseHoloGuess` | bool                                    | Only the background is foil.                                                                                                                                                   |
-| `conditionGuess`     | `"NM" \| "LP" \| "MP" \| "HP" \| "DMG"` | Edge / surface / corner wear assessment.                                                                                                                                       |
-| `confidence`         | `"high" \| "medium" \| "low"`           | `high` if name + number both clear, `medium` if name sure but number unclear, `low` otherwise.                                                                                 |
+| Field                | Type                                    | Notes                                                                                                                                                                           |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nameGuess`          | string                                  | Card name as printed (e.g. `Charizard ex`, `Pikachu V`).                                                                                                                        |
+| `setHint`            | string \| null                          | Set name or symbol the model can read (e.g. `Obsidian Flames`, `swsh1`). Null if unreadable.                                                                                    |
+| `numberGuess`        | string \| null                          | Collector number as printed (e.g. `199/197` or just `199`). Null if unreadable.                                                                                                 |
+| `isFoilGuess`        | bool                                    | Foil/holo on the artwork.                                                                                                                                                       |
+| `isReverseHoloGuess` | bool                                    | Only the background is foil.                                                                                                                                                    |
+| `conditionGuess`     | `"NM" \| "LP" \| "MP" \| "HP" \| "DMG"` | Edge / surface / corner wear assessment.                                                                                                                                        |
+| `confidence`         | `"high" \| "medium" \| "low"`           | `high` if name + number both clear, `medium` if name sure but number unclear, `low` otherwise.                                                                                  |
 | `bbox`               | `{ x, y, width, height }` (numbers)     | Tight rectangle around the card in normalized (0–1) coords. `(x, y)` is the top-left corner; `width`/`height` are positive. Used to crop one image per card on the client side. |
 
 The TypeScript shape is exported as `IdentifyResult` / `IdentifiedCard` from `claude.ts`.

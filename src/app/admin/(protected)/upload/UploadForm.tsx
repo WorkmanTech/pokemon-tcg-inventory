@@ -224,14 +224,10 @@ export function UploadForm() {
         <p className="text-muted text-sm">Uploading… {state.progress}%</p>
       )}
 
-      {state.status === "identifying" && (
-        <p className="text-muted text-sm">Identifying…</p>
-      )}
+      {state.status === "identifying" && <p className="text-muted text-sm">Identifying…</p>}
 
       {state.status === "cropping" && (
-        <p className="text-muted text-sm">
-          Preparing card images ({state.results.length})…
-        </p>
+        <p className="text-muted text-sm">Preparing card images ({state.results.length})…</p>
       )}
 
       {state.status === "uploadError" && (
@@ -268,16 +264,12 @@ export function UploadForm() {
 
       {state.status === "cropError" && (
         <div className="flex flex-col gap-2">
-          <p className="text-danger text-sm">
-            Failed to prepare per-card images: {state.message}
-          </p>
+          <p className="text-danger text-sm">Failed to prepare per-card images: {state.message}</p>
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            onPress={() =>
-              void runCrop(state.sourceUrl, state.prepared, state.results)
-            }
+            onPress={() => void runCrop(state.sourceUrl, state.prepared, state.results)}
           >
             Try again
           </Button>
@@ -285,10 +277,7 @@ export function UploadForm() {
       )}
 
       {state.status === "picking" && (
-        <CardPicker
-          entries={state.entries}
-          onSaved={() => setState({ status: "idle" })}
-        />
+        <CardPicker entries={state.entries} onSaved={() => setState({ status: "idle" })} />
       )}
 
       {state.status === "error" && <p className="text-danger text-sm">{state.message}</p>}

@@ -6,16 +6,16 @@ When a slice is in progress its row links to a per-slice plan; once shipped, lin
 
 ## Status
 
-| #   | Slice                   | State                                                                                                                                                                                |
-| --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Foundation              | ✅ shipped — [`0b3e8a1`](https://github.com/) Drizzle schema, lib helpers, env contract                                                                                              |
-| 2   | Public catalog          | ✅ shipped — [`cb1da49`](https://github.com/) `/` lists unsold copies with live pricing                                                                                              |
-| 3   | Admin auth shell        | ✅ shipped — [`23d42d2`](https://github.com/) login page + signed-cookie session + guarded `/admin` layout                                                                           |
-| 4   | Photo upload + identify | ✅ shipped — [`55fca41`](https://github.com/) mobile capture → Blob → Claude vision → persist `inventory_cards`                                                                      |
-| 5   | Inventory management    | ✅ shipped — [`6bac27d`](https://github.com/) `/admin/inventory` list + edit copy (condition, foil, notes, listed price) + delete |
-| 6   | Sales workflow          | ✅ shipped — [`b204310`](https://github.com/) mark sold / unsold, `soldPriceCents`, sales history, basic totals                                                                      |
-| 7   | Catalog polish          | ✅ shipped — [`aca6874`](https://github.com/) per-card detail page (with **lazy price refresh** on open), search/filter, sort                                                       |
-| 8   | Multi-inventory         | ❓ maybe — [`plans/slice-8-multi-inventory/`](plans/slice-8-multi-inventory/AGENT_INIT.md) — switch/create/archive inventories, only if the single-bucket UX hurts                   |
+| #   | Slice                   | State                                                                                                                                                                                                  |
+| --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Foundation              | ✅ shipped — [`0b3e8a1`](https://github.com/) Drizzle schema, lib helpers, env contract                                                                                                                |
+| 2   | Public catalog          | ✅ shipped — [`cb1da49`](https://github.com/) `/` lists unsold copies with live pricing                                                                                                                |
+| 3   | Admin auth shell        | ✅ shipped — [`23d42d2`](https://github.com/) login page + signed-cookie session + guarded `/admin` layout                                                                                             |
+| 4   | Photo upload + identify | ✅ shipped — [`55fca41`](https://github.com/) mobile capture → Blob → Claude vision → persist `inventory_cards`                                                                                        |
+| 5   | Inventory management    | ✅ shipped — [`6bac27d`](https://github.com/) `/admin/inventory` list + edit copy (condition, foil, notes, listed price) + delete                                                                      |
+| 6   | Sales workflow          | ✅ shipped — [`b204310`](https://github.com/) mark sold / unsold, `soldPriceCents`, sales history, basic totals                                                                                        |
+| 7   | Catalog polish          | ✅ shipped — [`aca6874`](https://github.com/) per-card detail page (with **lazy price refresh** on open), search/filter, sort                                                                          |
+| 8   | Multi-inventory         | ❓ maybe — [`plans/slice-8-multi-inventory/`](plans/slice-8-multi-inventory/AGENT_INIT.md) — switch/create/archive inventories, only if the single-bucket UX hurts                                     |
 | 9   | Admin photo management  | ⏳ planned — [`plans/slice-9-admin-photo-management/`](plans/slice-9-admin-photo-management/AGENT_INIT.md) — re-crop / rotate uploaded photos; detail-page carousel of admin photos + pokemontcg stock |
 
 Legend: ✅ shipped · 🟡 in progress · ⏳ planned · ❓ stretch

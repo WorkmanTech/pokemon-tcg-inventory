@@ -64,8 +64,8 @@ export default async function SellInventoryCardPage({
           Mark sold
         </h1>
         <p className="text-muted text-sm">
-          Record the actual sale price. The copy will leave the public catalog and
-          show up under Sales.
+          Record the actual sale price. The copy will leave the public catalog and show up under
+          Sales.
         </p>
       </header>
 
@@ -124,9 +124,7 @@ export default async function SellInventoryCardPage({
                 className="bg-surface border-border text-foreground focus:ring-accent w-full rounded-md border py-2 pr-3 pl-7 text-sm tabular-nums focus:ring-2 focus:outline-none"
               />
             </div>
-            <span className="text-muted text-xs">
-              Stored in USD. {suggestedLabel}.
-            </span>
+            <span className="text-muted text-xs">Stored in USD. {suggestedLabel}.</span>
           </label>
         </Card>
 

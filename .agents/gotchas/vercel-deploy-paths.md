@@ -41,7 +41,7 @@ The deployment was blocked because the commit email
 
 ### 3. GitHub Secrets must byte-exactly match `.vercel/project.json`
 
-The deploy workflow reads `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from `secrets.*`. These must match `orgId` / `projectId` in `.vercel/project.json` exactly — same casing, no surrounding whitespace, no trailing newline. A mismatch produces a *masked, misleading* error:
+The deploy workflow reads `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` from `secrets.*`. These must match `orgId` / `projectId` in `.vercel/project.json` exactly — same casing, no surrounding whitespace, no trailing newline. A mismatch produces a _masked, misleading_ error:
 
 ```
 Error: Project not found ({"VERCEL_PROJECT_ID":"***","VERCEL_ORG_ID":"***"})
@@ -85,7 +85,7 @@ The workflow does `vercel build` + `vercel deploy --prebuilt` (gate 2 fine: team
 ## What's NOT recommended (and why)
 
 - **`vercel build` in Docker locally → `vercel deploy --prebuilt`**: works in principle but adds a Docker dependency on every operator machine for one Linux build. CI does this for free.
-- **Cross-platform install via `npm ci --cpu=x64 --os=linux`**: replaces *all* optional native deps — breaks the local build because esbuild / lightningcss / tsx then can't run on macOS for typecheck/lint/test.
+- **Cross-platform install via `npm ci --cpu=x64 --os=linux`**: replaces _all_ optional native deps — breaks the local build because esbuild / lightningcss / tsx then can't run on macOS for typecheck/lint/test.
 - **`npm install @node-rs/argon2-linux-x64-gnu --no-save` then prebuilt deploy**: untested whether Next bundles a not-currently-required optional binary into the function. Brittle even if it works; trap repeats for every future native dep.
 - **Migrating to Vercel OIDC tokens**: would solve gate 2 by eliminating long-lived `VERCEL_TOKEN`. Worth migrating to as the long-term fix (audit M2). Doesn't change the gate-1 native-binding answer.
 

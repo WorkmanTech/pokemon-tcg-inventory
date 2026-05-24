@@ -6,20 +6,20 @@ This is the slice's closing PR — after it lands, flip `ROADMAP.md` row 4 to �
 
 ## Failure modes covered
 
-| Mode                                    | Where                    | UX                                                                                                                                                                                       |
-| --------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Blob upload fails                       | Client (during `upload`) | Replace the upload progress with an inline error + a "Retry" button. Preserve any existing selected file so the user doesn't have to re-pick.                                            |
-| Anthropic throws (5xx, network, parse)  | `identifyAction` server  | Action returns `{ error: "..." }`. UploadForm renders the error + a "Try again" button that re-runs identify on the *same* Blob URL — no re-upload needed.                              |
-| `identifyCards` returns `cards: []`     | `identifyAction` server  | Action returns `{ photoUrl, results: [] }`. UploadForm renders an empty state ("No Pokémon cards detected in this photo") with options to retry identify or upload a different photo.    |
-| `searchCards` returns `[]` for one card | Per-row in `CardPicker`  | Render that row as "Couldn't match `{nameGuess}` in the catalog" with skip checked and disabled. No candidates to choose. Submit ignores the row.                                        |
+| Mode                                    | Where                    | UX                                                                                                                                                                                    |
+| --------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Blob upload fails                       | Client (during `upload`) | Replace the upload progress with an inline error + a "Retry" button. Preserve any existing selected file so the user doesn't have to re-pick.                                         |
+| Anthropic throws (5xx, network, parse)  | `identifyAction` server  | Action returns `{ error: "..." }`. UploadForm renders the error + a "Try again" button that re-runs identify on the _same_ Blob URL — no re-upload needed.                            |
+| `identifyCards` returns `cards: []`     | `identifyAction` server  | Action returns `{ photoUrl, results: [] }`. UploadForm renders an empty state ("No Pokémon cards detected in this photo") with options to retry identify or upload a different photo. |
+| `searchCards` returns `[]` for one card | Per-row in `CardPicker`  | Render that row as "Couldn't match `{nameGuess}` in the catalog" with skip checked and disabled. No candidates to choose. Submit ignores the row.                                     |
 
 ## Files to change
 
-| Path                                              | Change                                                                                                                                                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/app/admin/(protected)/upload/UploadForm.tsx` | Track upload-error and identify-error state separately; render the corresponding affordance for each. "Retry identify" re-invokes the action with the existing URL — it is not a re-upload.                  |
-| `src/app/admin/(protected)/upload/CardPicker.tsx` | For any `result` where `candidates.length === 0`, render the "couldn't match" row, force `skip = true`, and disable the controls. Persist submit excludes it.                                                |
-| `src/app/admin/(protected)/upload/actions.ts`     | Wrap `identifyCards` and the `searchCards` `Promise.all` in try/catch. Return `{ error: <human-readable string> }` rather than letting the action throw. Log the raw error server-side via `console.error`.  |
+| Path                                              | Change                                                                                                                                                                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/admin/(protected)/upload/UploadForm.tsx` | Track upload-error and identify-error state separately; render the corresponding affordance for each. "Retry identify" re-invokes the action with the existing URL — it is not a re-upload.                 |
+| `src/app/admin/(protected)/upload/CardPicker.tsx` | For any `result` where `candidates.length === 0`, render the "couldn't match" row, force `skip = true`, and disable the controls. Persist submit excludes it.                                               |
+| `src/app/admin/(protected)/upload/actions.ts`     | Wrap `identifyCards` and the `searchCards` `Promise.all` in try/catch. Return `{ error: <human-readable string> }` rather than letting the action throw. Log the raw error server-side via `console.error`. |
 
 ## Acceptance
 

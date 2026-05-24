@@ -43,9 +43,7 @@ async function rebalanceSeedFoils() {
   if (seedRows.length === 0) return;
   if (seedRows.some((r) => r.isFoil)) return;
 
-  const promoteIds = seedRows
-    .slice(0, Math.ceil(seedRows.length / 2))
-    .map((r) => r.id);
+  const promoteIds = seedRows.slice(0, Math.ceil(seedRows.length / 2)).map((r) => r.id);
   await db
     .update(inventoryCards)
     .set({ isFoil: true, updatedAt: new Date() })

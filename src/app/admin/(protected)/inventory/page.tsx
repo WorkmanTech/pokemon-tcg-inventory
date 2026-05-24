@@ -107,9 +107,7 @@ export default async function InventoryListPage({
       {total === 0 ? (
         <EmptyState className="border-separator bg-surface rounded-xl border p-8 text-center">
           <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
-            <h2 className="text-foreground text-base font-semibold">
-              No inventory yet
-            </h2>
+            <h2 className="text-foreground text-base font-semibold">No inventory yet</h2>
             <p className="text-muted text-sm">
               Snap a photo of a card or add it manually to get started.
             </p>
@@ -133,11 +131,7 @@ export default async function InventoryListPage({
         <ul className="flex flex-col gap-3">
           {rows.map((entry) => (
             <li key={entry.row.id}>
-              <InventoryRow
-                entry={entry}
-                basePage={page}
-                armed={confirmDelete === entry.row.id}
-              />
+              <InventoryRow entry={entry} basePage={page} armed={confirmDelete === entry.row.id} />
             </li>
           ))}
         </ul>

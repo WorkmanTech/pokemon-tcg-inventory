@@ -22,8 +22,8 @@ Read in this order:
 2. [`plans/README.md`](../README.md) — task-file conventions
 3. [`.claude/rules/architecture.md`](../../.claude/rules/architecture.md) — server-first, library-compat policy (verify React 19 + Next 16 support for any new dep)
 4. [`DESIGN.md`](../../DESIGN.md) — tokens, allowed primitives, do/don't list — required before adding any new UI
-5. [`src/app/admin/(protected)/inventory/[id]/edit/page.tsx`](../../src/app/admin/(protected)/inventory/[id]/edit/page.tsx) — entry point for the editor
-6. [`src/app/admin/(protected)/upload/UploadForm.tsx`](../../src/app/admin/(protected)/upload/UploadForm.tsx) — existing canvas-resize + crop pipeline + `upload()` to Blob the editor can mirror
+5. [`src/app/admin/(protected)/inventory/[id]/edit/page.tsx`](<../../src/app/admin/(protected)/inventory/[id]/edit/page.tsx>) — entry point for the editor
+6. [`src/app/admin/(protected)/upload/UploadForm.tsx`](<../../src/app/admin/(protected)/upload/UploadForm.tsx>) — existing canvas-resize + crop pipeline + `upload()` to Blob the editor can mirror
 7. [`src/components/CardDetail.tsx`](../../src/components/CardDetail.tsx) — where the carousel lands
 8. [`src/lib/inventory.ts`](../../src/lib/inventory.ts) — `getCardDetail()` is the join point for surfacing admin photos to the detail page
 9. [`docs/services/claude-vision.md`](../../docs/services/claude-vision.md) — context on the bbox-driven crop the editor refines

@@ -28,19 +28,19 @@ npm run dev                  # http://localhost:3000
 
 ## Scripts
 
-| Command              | Purpose                                  |
-| -------------------- | ---------------------------------------- |
-| `npm run dev`        | Next.js dev server (Turbopack)           |
-| `npm run build`      | Production build                         |
-| `npm run start`      | Run the production build locally         |
-| `npm run lint`       | ESLint (`lint:fix` to autofix)           |
-| `npm run format`     | Prettier (`format:check` to verify)      |
-| `npm run typecheck`  | `tsc --noEmit`                           |
-| `npm run test`       | Vitest watch (`test:run` for single run) |
-| `npm run db:generate`| Generate a Drizzle migration from schema |
-| `npm run db:migrate` | Apply pending migrations                 |
-| `npm run db:studio`  | Drizzle Studio                           |
-| `npm run seed`       | Seed sample inventory                    |
+| Command               | Purpose                                  |
+| --------------------- | ---------------------------------------- |
+| `npm run dev`         | Next.js dev server (Turbopack)           |
+| `npm run build`       | Production build                         |
+| `npm run start`       | Run the production build locally         |
+| `npm run lint`        | ESLint (`lint:fix` to autofix)           |
+| `npm run format`      | Prettier (`format:check` to verify)      |
+| `npm run typecheck`   | `tsc --noEmit`                           |
+| `npm run test`        | Vitest watch (`test:run` for single run) |
+| `npm run db:generate` | Generate a Drizzle migration from schema |
+| `npm run db:migrate`  | Apply pending migrations                 |
+| `npm run db:studio`   | Drizzle Studio                           |
+| `npm run seed`        | Seed sample inventory                    |
 
 ## Project layout
 

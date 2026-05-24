@@ -19,9 +19,7 @@ function formatUtc(date: Date, format: "date" | "datetime"): string {
 
 function formatLocal(date: Date, format: "date" | "datetime"): string {
   const options: Intl.DateTimeFormatOptions =
-    format === "datetime"
-      ? { dateStyle: "medium", timeStyle: "short" }
-      : { dateStyle: "medium" };
+    format === "datetime" ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" };
   return new Intl.DateTimeFormat(undefined, options).format(date);
 }
 

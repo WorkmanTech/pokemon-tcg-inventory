@@ -17,13 +17,7 @@ import {
 
 import { db } from "./db";
 import { suggestedPrice } from "./pricing";
-import {
-  cards,
-  inventoryCards,
-  type Card,
-  type CardCondition,
-  type InventoryCard,
-} from "./schema";
+import { cards, inventoryCards, type Card, type CardCondition, type InventoryCard } from "./schema";
 
 export type CatalogEntry = {
   card: Card;
@@ -237,12 +231,7 @@ export async function unmarkSold(id: string): Promise<void> {
 
 export type SalesPeriod = "this-month" | "last-30d" | "this-year" | "all";
 
-export const SALES_PERIODS: readonly SalesPeriod[] = [
-  "this-month",
-  "last-30d",
-  "this-year",
-  "all",
-];
+export const SALES_PERIODS: readonly SalesPeriod[] = ["this-month", "last-30d", "this-year", "all"];
 
 // Resolves a preset to a half-open UTC range. `from` is inclusive, `to`
 // is exclusive. Either may be null when the preset is unbounded on that
@@ -315,10 +304,7 @@ export async function getInventoryCounts(): Promise<{
 }> {
   const [[totalRow], [availRow], [uniqueRow]] = await Promise.all([
     db.select({ n: count() }).from(inventoryCards),
-    db
-      .select({ n: count() })
-      .from(inventoryCards)
-      .where(isNull(inventoryCards.soldAt)),
+    db.select({ n: count() }).from(inventoryCards).where(isNull(inventoryCards.soldAt)),
     db
       .select({ n: countDistinct(inventoryCards.cardId) })
       .from(inventoryCards)
@@ -361,10 +347,7 @@ export async function getCatalogFilterOptions(): Promise<{
   rarities: string[];
 }> {
   const [setRows, rarityRows] = await Promise.all([
-    db
-      .selectDistinct({ value: cards.setName })
-      .from(cards)
-      .orderBy(asc(cards.setName)),
+    db.selectDistinct({ value: cards.setName }).from(cards).orderBy(asc(cards.setName)),
     db
       .selectDistinct({ value: cards.rarity })
       .from(cards)

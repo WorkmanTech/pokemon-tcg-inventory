@@ -474,10 +474,10 @@ Each run produces a dated report under `security-audits/`, so deltas between run
 
 These are baseline checks every run. If `next` is below the fixed version, flag Critical regardless of any other finding.
 
-| CVE                                                   | Affects                                                                  | Fixed in                                                            | Reference                                                                  |
-| ----------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| CVE-2025-29927                                        | Next.js middleware authorization bypass via `x-middleware-subrequest`    | next 12.3.5 / 13.5.9 / 14.2.25 / 15.2.3 / all 16.x                  | https://www.offsec.com/blog/cve-2025-29927/                                |
-| Next.js May 2026 release (13 advisories: SSRF, cache poisoning, XSS, DoS) | Multiple                                                                 | Latest 16.x patch                                                   | https://vercel.com/changelog/next-js-may-2026-security-release             |
+| CVE                                                                       | Affects                                                               | Fixed in                                           | Reference                                                      |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| CVE-2025-29927                                                            | Next.js middleware authorization bypass via `x-middleware-subrequest` | next 12.3.5 / 13.5.9 / 14.2.25 / 15.2.3 / all 16.x | https://www.offsec.com/blog/cve-2025-29927/                    |
+| Next.js May 2026 release (13 advisories: SSRF, cache poisoning, XSS, DoS) | Multiple                                                              | Latest 16.x patch                                  | https://vercel.com/changelog/next-js-may-2026-security-release |
 
 Keep this table current. When a new advisory drops, add a row.
 
