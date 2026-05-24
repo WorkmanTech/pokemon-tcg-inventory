@@ -27,6 +27,8 @@
     "@heroui/styles": "^3.0.5",
     "@neondatabase/serverless": "^1.1.0",
     "@node-rs/argon2": "^2.0.2",
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.38.0",
     "@vercel/blob": "^2.4.0",
     "drizzle-orm": "^0.45.2",
     "lucide-react": "^1.16.0",
@@ -60,9 +62,7 @@
     "vitest": "^4.1.7"
   },
   "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "^0.25.0"
-    },
+    "@esbuild-kit/esm-loader": "npm:tsx@^4.22.3",
     "postcss": "^8.5.10"
   }
 }
