@@ -22,7 +22,7 @@
     "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.98.0",
+    "@anthropic-ai/sdk": "^0.100.1",
     "@heroui/react": "^3.0.5",
     "@heroui/styles": "^3.0.5",
     "@neondatabase/serverless": "^1.1.0",
