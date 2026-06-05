@@ -46,7 +46,7 @@ jobs:
       # current tip of main — which may have moved past the SHA CI verified if
       # multiple PRs land in quick succession. Pin to the exact commit CI ran
       # against so deploy is byte-identical to what CI green-lit.
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
